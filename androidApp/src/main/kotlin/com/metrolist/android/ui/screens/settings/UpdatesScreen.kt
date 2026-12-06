@@ -12,28 +12,38 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -51,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
@@ -59,10 +70,13 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.extensions.findActivity
+import com.metrolist.android.ui.rhythm.components.rememberUpdateNetworkAvailable
+import com.metrolist.android.ui.rhythm.components.rememberUpdatePercentFormatter
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
 import com.metrolist.android.update.PrivilegedAccess
+import com.metrolist.android.update.UpdateCheckWorker
 import com.metrolist.android.update.UpdateFailure
 import com.metrolist.android.update.UpdateInstallMethod
 import com.metrolist.android.update.formatReleaseAge
@@ -82,9 +96,11 @@ import com.metrolist.shared.generated.resources.crash_file_size_unit_terabyte
 import com.metrolist.shared.generated.resources.crash_updates_changelog
 import com.metrolist.shared.generated.resources.crash_updates_check
 import com.metrolist.shared.generated.resources.crash_updates_checking
+import com.metrolist.shared.generated.resources.crash_updates_continue_in_background
 import com.metrolist.shared.generated.resources.crash_updates_date
 import com.metrolist.shared.generated.resources.crash_updates_digest_failed
 import com.metrolist.shared.generated.resources.crash_updates_download_failed
+import com.metrolist.shared.generated.resources.crash_updates_downloading_bytes
 import com.metrolist.shared.generated.resources.crash_updates_error
 import com.metrolist.shared.generated.resources.crash_updates_force_install
 import com.metrolist.shared.generated.resources.crash_updates_install
@@ -98,8 +114,10 @@ import com.metrolist.shared.generated.resources.crash_updates_no_updates
 import com.metrolist.shared.generated.resources.crash_updates_pending_title
 import com.metrolist.shared.generated.resources.crash_updates_release_unavailable
 import com.metrolist.shared.generated.resources.crash_updates_retry
+import com.metrolist.shared.generated.resources.crash_updates_signature_mismatch
 import com.metrolist.shared.generated.resources.crash_updates_size
 import com.metrolist.shared.generated.resources.crash_updates_version
+import com.metrolist.shared.generated.resources.crash_updates_waiting_for_network
 import com.metrolist.shared.generated.resources.general
 import com.metrolist.shared.generated.resources.settings_notification_access_summary
 import com.metrolist.shared.generated.resources.settings_release_overview
@@ -112,9 +130,12 @@ import com.metrolist.shared.generated.resources.updates_changelog
 import com.metrolist.shared.generated.resources.updates_changelogs
 import com.metrolist.shared.generated.resources.updates_check
 import com.metrolist.shared.generated.resources.updates_checking
+import com.metrolist.shared.generated.resources.updates_continue_in_background
 import com.metrolist.shared.generated.resources.updates_date
 import com.metrolist.shared.generated.resources.updates_digest_failed
 import com.metrolist.shared.generated.resources.updates_download_failed
+import com.metrolist.shared.generated.resources.updates_downloading_bytes
+import com.metrolist.shared.generated.resources.updates_downloading_title
 import com.metrolist.shared.generated.resources.updates_error
 import com.metrolist.shared.generated.resources.updates_force_install
 import com.metrolist.shared.generated.resources.updates_install
@@ -144,10 +165,12 @@ import com.metrolist.shared.generated.resources.updates_share_apk_error
 import com.metrolist.shared.generated.resources.updates_share_app
 import com.metrolist.shared.generated.resources.updates_shizuku_denied
 import com.metrolist.shared.generated.resources.updates_shizuku_unavailable
+import com.metrolist.shared.generated.resources.updates_signature_mismatch
 import com.metrolist.shared.generated.resources.updates_size
 import com.metrolist.shared.generated.resources.updates_status_current
 import com.metrolist.shared.generated.resources.updates_title
 import com.metrolist.shared.generated.resources.updates_version
+import com.metrolist.shared.generated.resources.updates_waiting_for_network
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
@@ -201,6 +224,7 @@ fun UpdatesScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             AppSettings.shared.updateNotifications = granted
             notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            UpdateCheckWorker.syncSchedule(context)
         }
 
     var nightlyBuilds by remember {
@@ -226,7 +250,10 @@ fun UpdatesScreen(
                         title = stringResource(Res.string.updates_auto_check),
                         wrapTitle = true,
                         checked = AppSettings.shared.checkForUpdates,
-                        onCheckedChange = { AppSettings.shared.checkForUpdates = it },
+                        onCheckedChange = {
+                            AppSettings.shared.checkForUpdates = it
+                            UpdateCheckWorker.syncSchedule(context)
+                        },
                     ),
                     switchSettingsItem(
                         title = stringResource(Res.string.updates_nightly_builds),
@@ -297,6 +324,7 @@ fun UpdatesScreen(
                             } else {
                                 AppSettings.shared.updateNotifications = enabled
                             }
+                            UpdateCheckWorker.syncSchedule(context)
                         },
                     ),
                     SettingsSubScreenItem(
@@ -378,9 +406,11 @@ private suspend fun shareInstalledApk(context: Context) {
             val now = System.currentTimeMillis()
             directory
                 .listFiles()
-                ?.filter { it.name.startsWith("metrolist-") && now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS }
-                ?.forEach(File::delete)
-            val destination = File.createTempFile("metrolist-", ".apk", directory)
+                ?.filter {
+                    (it.name.startsWith("metrolist-") || it.name.startsWith("rhythmy-")) &&
+                        now - it.lastModified() > APK_SHARE_CACHE_MAX_AGE_MS
+                }?.forEach(File::delete)
+            val destination = File.createTempFile("rhythmy-", ".apk", directory)
             try {
                 sourceApk.copyTo(destination, overwrite = true)
                 FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", destination)
@@ -474,6 +504,8 @@ fun UpdateDetailsScreen(
         onPauseOrDispose { AppUpdateManager.setForegroundActivity(activity, active = false) }
     }
     val state by AppUpdateManager.state.collectAsState()
+    val percentFormatter = rememberUpdatePercentFormatter()
+    val isOnline = rememberUpdateNetworkAvailable(active = state is AppUpdateState.Downloading)
     var installAfterPermission by remember { mutableStateOf<AppUpdateState.Downloaded?>(null) }
     var autoInstallHandled by rememberSaveable { mutableStateOf(false) }
     var installerError by remember { mutableStateOf(false) }
@@ -509,8 +541,14 @@ fun UpdateDetailsScreen(
 
     LaunchedEffect(state) {
         val downloaded = state as? AppUpdateState.Downloaded ?: return@LaunchedEffect
-        // A background download installs only once playback stops, so opening this screen must not install it.
-        if (!autoInstallHandled && !downloaded.installing && !AppUpdateManager.isBackgroundUpdate(downloaded.release)) {
+        // A background download installs only once playback stops, and direct downloads set autoInstallWhenReady = true.
+        // Only prompt here if Android's unknown-sources permission is still needed before installing.
+        if (
+            !autoInstallHandled &&
+            !downloaded.installing &&
+            !AppUpdateManager.isBackgroundUpdate(downloaded.release) &&
+            !AppUpdateManager.canInstallPackages(context, crashRecovery)
+        ) {
             autoInstallHandled = true
             install(downloaded)
         }
@@ -541,7 +579,9 @@ fun UpdateDetailsScreen(
                         )
                     }
 
-                    UpdateFailure.INSTALL -> {
+                    UpdateFailure.INSTALL,
+                    UpdateFailure.SIGNATURE,
+                    -> {
                         stringResource(
                             if (crashRecovery) Res.string.crash_updates_install_failed_title else Res.string.updates_install_failed_title,
                         )
@@ -551,6 +591,10 @@ fun UpdateDetailsScreen(
                         stringResource(if (crashRecovery) Res.string.crash_updates_error else Res.string.updates_error)
                     }
                 }
+            }
+
+            current is AppUpdateState.Downloading && !crashRecovery -> {
+                stringResource(Res.string.updates_downloading_title, current.release.version)
             }
 
             installing -> {
@@ -598,12 +642,44 @@ fun UpdateDetailsScreen(
                     .heightIn(min = 56.dp)
             when {
                 current is AppUpdateState.Downloading -> {
-                    OutlinedButton(
-                        onClick = AppUpdateManager::cancelDownload,
-                        modifier = buttonModifier,
-                        shapes = ButtonDefaults.shapes(),
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface)
+                                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp + miniPlayerInset),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(if (crashRecovery) Res.string.crash_cancel else Res.string.cancel))
+                        OutlinedButton(
+                            onClick = AppUpdateManager::cancelDownload,
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                text = stringResource(if (crashRecovery) Res.string.crash_cancel else Res.string.cancel),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = onNavigateBack,
+                            modifier = Modifier.weight(1.4f).heightIn(min = 56.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                text =
+                                    stringResource(
+                                        if (crashRecovery) {
+                                            Res.string.crash_updates_continue_in_background
+                                        } else {
+                                            Res.string.updates_continue_in_background
+                                        },
+                                    ),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
 
@@ -620,7 +696,16 @@ fun UpdateDetailsScreen(
 
                 current is AppUpdateState.Available -> {
                     Button(
-                        onClick = { scope.launch { AppUpdateManager.download(context, current.release, crashRecovery) } },
+                        onClick = {
+                            scope.launch {
+                                AppUpdateManager.download(
+                                    context = context,
+                                    release = current.release,
+                                    crashRecovery = crashRecovery,
+                                    autoInstallWhenReady = true,
+                                )
+                            }
+                        },
                         modifier = buttonModifier,
                         shapes = ButtonDefaults.shapes(),
                     ) {
@@ -635,10 +720,11 @@ fun UpdateDetailsScreen(
                                 onClick = {
                                     scope.launch {
                                         AppUpdateManager.download(
-                                            context,
-                                            release,
-                                            crashRecovery,
+                                            context = context,
+                                            release = release,
+                                            crashRecovery = crashRecovery,
                                             skipVerification = true,
+                                            autoInstallWhenReady = true,
                                         )
                                     }
                                 },
@@ -662,7 +748,12 @@ fun UpdateDetailsScreen(
                                     if (release == null || current.failure != UpdateFailure.DOWNLOAD) {
                                         AppUpdateManager.check(context, crashRecovery = crashRecovery)
                                     } else {
-                                        AppUpdateManager.download(context, release, crashRecovery)
+                                        AppUpdateManager.download(
+                                            context = context,
+                                            release = release,
+                                            crashRecovery = crashRecovery,
+                                            autoInstallWhenReady = true,
+                                        )
                                     }
                                 }
                             },
@@ -705,50 +796,204 @@ fun UpdateDetailsScreen(
                 Text(title, style = MaterialTheme.typography.headlineLarge)
 
                 if (installing || current is AppUpdateState.Checking) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (current is AppUpdateState.Downloading) {
-                            LinearWavyProgressIndicator(progress = { current.progress / 100f }, modifier = Modifier.fillMaxWidth())
-                        } else {
-                            LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    val downloadFraction =
+                        (current as? AppUpdateState.Downloading)?.let { downloading ->
+                            if (downloading.totalBytes > 0L && downloading.progress >= 0) {
+                                downloading.progress.coerceIn(0, 100) / 100f
+                            } else {
+                                null
+                            }
                         }
-                        if (installing) {
-                            val waitingForInstaller = current is AppUpdateState.Downloaded && current.installing
-                            Text(
-                                text =
-                                    stringResource(
+                    val animatedDownloadProgress by
+                        animateFloatAsState(
+                            targetValue = downloadFraction ?: 0f,
+                            animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                            label = "update_details_progress",
+                        )
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            when (current) {
+                                is AppUpdateState.Downloading -> {
+                                    val waitingForNetwork = !isOnline
+                                    val progressStatusText =
                                         when {
-                                            waitingForInstaller && crashRecovery -> Res.string.crash_updates_installing_prompt_description
-                                            waitingForInstaller -> Res.string.updates_installing_prompt_description
-                                            crashRecovery -> Res.string.crash_updates_installing_description
-                                            else -> Res.string.updates_installing_description
-                                        },
-                                    ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                            )
+                                            waitingForNetwork -> {
+                                                stringResource(
+                                                    if (crashRecovery) {
+                                                        Res.string.crash_updates_waiting_for_network
+                                                    } else {
+                                                        Res.string.updates_waiting_for_network
+                                                    },
+                                                )
+                                            }
+
+                                            current.totalBytes > 0L && current.progress >= 0 -> {
+                                                stringResource(
+                                                    if (crashRecovery) {
+                                                        Res.string.crash_updates_downloading_bytes
+                                                    } else {
+                                                        Res.string.updates_downloading_bytes
+                                                    },
+                                                    fileSizeFormatter(current.downloadedBytes),
+                                                    fileSizeFormatter(current.totalBytes),
+                                                )
+                                            }
+
+                                            current.downloadedBytes > 0L -> {
+                                                fileSizeFormatter(current.downloadedBytes)
+                                            }
+
+                                            else -> {
+                                                stringResource(
+                                                    if (crashRecovery) {
+                                                        Res.string.crash_updates_installing_description
+                                                    } else {
+                                                        Res.string.updates_installing_description
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        if (downloadFraction != null) {
+                                            CircularWavyProgressIndicator(
+                                                progress = { animatedDownloadProgress },
+                                                modifier = Modifier.size(36.dp),
+                                            )
+                                        } else {
+                                            CircularWavyProgressIndicator(
+                                                modifier = Modifier.size(36.dp),
+                                            )
+                                        }
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                                        ) {
+                                            Text(
+                                                text = progressStatusText,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Medium,
+                                            )
+                                            if (downloadFraction != null && !waitingForNetwork) {
+                                                Text(
+                                                    text =
+                                                        stringResource(
+                                                            if (crashRecovery) {
+                                                                Res.string.crash_updates_installing_description
+                                                            } else {
+                                                                Res.string.updates_installing_description
+                                                            },
+                                                        ),
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        }
+                                        if (downloadFraction != null && !waitingForNetwork) {
+                                            Text(
+                                                text = percentFormatter.format(current.progress.coerceIn(0, 100) / 100.0),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    }
+                                    if (downloadFraction != null) {
+                                        LinearWavyProgressIndicator(
+                                            progress = { animatedDownloadProgress },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    } else {
+                                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    }
+                                }
+
+                                else -> {
+                                    LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                    if (installing) {
+                                        val waitingForInstaller = current is AppUpdateState.Downloaded && current.installing
+                                        Text(
+                                            text =
+                                                stringResource(
+                                                    when {
+                                                        waitingForInstaller && crashRecovery -> {
+                                                            Res.string.crash_updates_installing_prompt_description
+                                                        }
+
+                                                        waitingForInstaller -> {
+                                                            Res.string.updates_installing_prompt_description
+                                                        }
+
+                                                        crashRecovery -> {
+                                                            Res.string.crash_updates_installing_description
+                                                        }
+
+                                                        else -> {
+                                                            Res.string.updates_installing_description
+                                                        }
+                                                    },
+                                                ),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Start,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
 
                 val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
+                val signatureFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.SIGNATURE }
                 val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
-                when {
-                    installDetail != null -> {
-                        Text(
-                            text = installDetail,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                val errorText =
+                    when {
+                        signatureFailure != null -> {
+                            stringResource(
+                                if (crashRecovery) {
+                                    Res.string.crash_updates_signature_mismatch
+                                } else {
+                                    Res.string.updates_signature_mismatch
+                                },
+                            )
+                        }
 
-                    installerError || installFailure != null -> {
+                        installDetail != null -> {
+                            installDetail
+                        }
+
+                        installerError || installFailure != null -> {
+                            stringResource(
+                                if (crashRecovery) Res.string.crash_updates_installer_failed else Res.string.updates_installer_failed,
+                            )
+                        }
+
+                        else -> {
+                            null
+                        }
+                    }
+                if (errorText != null) {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
                         Text(
-                            text =
-                                stringResource(
-                                    if (crashRecovery) Res.string.crash_updates_installer_failed else Res.string.updates_installer_failed,
-                                ),
-                            color = MaterialTheme.colorScheme.error,
+                            text = errorText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
                         )
                     }
                 }
@@ -790,7 +1035,15 @@ fun UpdateDetailsScreen(
                         stringResource(if (crashRecovery) Res.string.crash_updates_changelog else Res.string.updates_changelog),
                         style = MaterialTheme.typography.headlineLarge,
                     )
-                    GitHubMarkdown(release.body.orEmpty())
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            GitHubMarkdown(release.body.orEmpty())
+                        }
+                    }
                 }
             }
         }

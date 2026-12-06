@@ -1883,6 +1883,20 @@
     <string name="updates_release_unavailable">This release does not include a compatible APK.</string>
     <!-- Translators: Heading for release notes in the update settings. %1$s is the app version. -->
     <string name="updates_release_notes_title">What\u0027s new in Rhythmy %1$s</string>
+    <!-- Translators: Subtitle on the in-app update banner prompting the user to view changelog or install. -->
+    <string name="updates_banner_tap_to_view">Tap to view changelog &amp; install</string>
+    <!-- Translators: Subtitle on the in-app update banner when the APK has finished downloading. -->
+    <string name="updates_banner_ready_to_install">Downloaded and ready to install</string>
+    <!-- Translators: Heading shown while downloading an update. %1$s is the target version. -->
+    <string name="updates_downloading_title">Downloading Rhythmy %1$s</string>
+    <!-- Translators: Download progress bytes readout. %1$s is downloaded size; %2$s is total size. -->
+    <string name="updates_downloading_bytes">%1$s / %2$s</string>
+    <!-- Translators: Status text shown when an update download loses connectivity. -->
+    <string name="updates_waiting_for_network">Waiting for network…</string>
+    <!-- Translators: Button label to keep downloading an update in the background. -->
+    <string name="updates_continue_in_background">Continue in background</string>
+    <!-- Translators: Error shown when a release APK signing certificate does not match the installed app. -->
+    <string name="updates_signature_mismatch">This update was signed with a different key and cannot replace the installed app.</string>
 
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <!-- Translators: Heading for device connect in the Device Connect. -->
@@ -5598,6 +5612,10 @@
     <string name="crash_updates_release_unavailable" translatable="false">This release does not include a compatible APK.</string>
     <string name="crash_updates_retry" translatable="false">Try again</string>
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
+    <string name="crash_updates_signature_mismatch" translatable="false">This update was signed with a different key and cannot replace the installed app.</string>
+    <string name="crash_updates_downloading_bytes" translatable="false">%1$s / %2$s</string>
+    <string name="crash_updates_waiting_for_network" translatable="false">Waiting for network…</string>
+    <string name="crash_updates_continue_in_background" translatable="false">Continue in background</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
     <string name="crash_updates_version" translatable="false">Rhythmy version</string>
     <string name="crash_upload" translatable="false">Upload</string>

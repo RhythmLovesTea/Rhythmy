@@ -244,7 +244,14 @@ class CrashActivity : ComponentActivity() {
                                 TextButton(onClick = {
                                     updatePrompt = null
                                     showUpdate = true
-                                    scope.launch { AppUpdateManager.download(this@CrashActivity, release, crashRecovery = true) }
+                                    scope.launch {
+                                        AppUpdateManager.download(
+                                            this@CrashActivity,
+                                            release,
+                                            crashRecovery = true,
+                                            autoInstallWhenReady = true,
+                                        )
+                                    }
                                 }) { Text(stringResource(Res.string.crash_updates_install)) }
                             },
                             dismissButton = {

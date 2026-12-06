@@ -49,6 +49,7 @@ import com.metrolist.android.recognition.MusicRecognitionService
 import com.metrolist.android.scrobble.LastFmSessionNotification
 import com.metrolist.android.ui.GlobalPlaybackNetworkMonitor
 import com.metrolist.android.update.AppUpdateManager
+import com.metrolist.android.update.UpdateCheckWorker
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
@@ -351,6 +352,8 @@ class App :
         }
 
         AppUpdateManager.ensureNotificationChannel(this)
+        AppUpdateManager.purgeIncompleteDownloads(this)
+        UpdateCheckWorker.syncSchedule(this)
         val nm = NotificationManagerCompat.from(this)
         nm.createNotificationChannel(
             NotificationChannelCompat

@@ -11,6 +11,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
@@ -21,6 +22,7 @@ import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.android.ui.screens.CrashActivity
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.updates_action
 import com.metrolist.shared.generated.resources.updates_notification_text
 import com.metrolist.shared.generated.resources.updates_notification_title
 import com.metrolist.shared.network.sharedOkHttpClient
@@ -49,6 +51,7 @@ import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.ZipFile
 
 @Serializable
 data class GitHubRelease(
@@ -77,11 +80,30 @@ data class GitHubRelease(
                         asset.name.endsWith(".apk", ignoreCase = true) &&
                         BLOCKED_APK_MARKERS.none { marker -> asset.name.contains(marker, ignoreCase = true) }
                 }
+            if (candidates.isEmpty()) return null
             val preferredNames =
-                PREFERRED_APK_NAMES + listOf("metrolist-android-$version.apk", "metrolist-android-$version-universal.apk")
-            return preferredNames.firstNotNullOfOrNull { preferred ->
-                candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
+                PREFERRED_APK_NAMES +
+                    listOf(
+                        "rhythmy-$version.apk",
+                        "rhythmy-v$version.apk",
+                        "rhythmy-$version-universal.apk",
+                        "rhythmy-android-$version.apk",
+                        "rhythmy-android-$version-universal.apk",
+                        "metrolist-android-$version.apk",
+                        "metrolist-android-$version-universal.apk",
+                    )
+            preferredNames
+                .firstNotNullOfOrNull { preferred ->
+                    candidates.singleOrNull { it.name.equals(preferred, ignoreCase = true) }
+                }?.let { return it }
+
+            if (candidates.size == 1) return candidates.single()
+
+            candidates.singleOrNull { it.name.contains("universal", ignoreCase = true) }?.let { return it }
+            for (abi in Build.SUPPORTED_ABIS) {
+                candidates.firstOrNull { it.name.contains(abi, ignoreCase = true) }?.let { return it }
             }
+            return null
         }
 }
 
@@ -110,6 +132,8 @@ sealed interface AppUpdateState {
     data class Downloading(
         val release: GitHubRelease,
         val progress: Int,
+        val downloadedBytes: Long = 0L,
+        val totalBytes: Long = 0L,
     ) : AppUpdateState
 
     data class Downloaded(
@@ -126,17 +150,20 @@ sealed interface AppUpdateState {
     ) : AppUpdateState
 }
 
-enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
+enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, SIGNATURE, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
-    private const val RELEASES_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases?per_page=50"
-    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/MetrolistGroup/Metrolist/releases/tags/$NIGHTLY_TAG"
+    private const val RELEASES_URL = "https://api.github.com/repos/RhythmLovesTea/Rhythmy/releases?per_page=50"
+    private const val NIGHTLY_RELEASE_URL = "https://api.github.com/repos/RhythmLovesTea/Rhythmy/releases/tags/$NIGHTLY_TAG"
     private const val NOTIFICATION_ID = 1400
+    private const val NOTIFICATION_UPDATE_ACTION_ID = 1403
     private const val INSTALL_RESULT_NOTIFICATION_ID = 1401
     private const val INSTALL_PROMPT_NOTIFICATION_ID = 1402
     private const val MAX_APK_BYTES = 512L * 1024 * 1024
     private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
+    private const val PROGRESS_EMIT_BYTES = 64L * 1024
+    private const val PROGRESS_EMIT_INTERVAL_MS = 150L
 
     val currentVersion: String = BuildConfig.VERSION_NAME
 
@@ -169,11 +196,22 @@ object AppUpdateManager {
     fun ensureNotificationChannel(context: Context) {
         NotificationManagerCompat.from(context).createNotificationChannel(
             NotificationChannelCompat
-                .Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName(context.getString(R.string.updates_channel_name))
                 .setDescription(context.getString(R.string.updates_channel_description))
+                .setVibrationEnabled(true)
                 .build(),
         )
+    }
+
+    fun purgeIncompleteDownloads(context: Context) {
+        val updateDir = File(context.cacheDir, "updates")
+        if (!updateDir.isDirectory) return
+        updateDir.listFiles()?.forEach { file ->
+            if (file.name.endsWith(".part", ignoreCase = true)) {
+                runCatching { file.delete() }
+            }
+        }
     }
 
     fun restoreInstallFailure(
@@ -300,7 +338,7 @@ object AppUpdateManager {
                             .url(RELEASES_URL)
                             .header("Accept", "application/vnd.github+json")
                             .header("X-GitHub-Api-Version", "2022-11-28")
-                            .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                            .header("User-Agent", "Rhythmy/${BuildConfig.VERSION_NAME}")
                             .build()
                     val allReleases =
                         client.newCall(request).execute().use { response ->
@@ -351,14 +389,55 @@ object AppUpdateManager {
         release: GitHubRelease,
         crashRecovery: Boolean = false,
         skipVerification: Boolean = false,
+        autoInstallWhenReady: Boolean = false,
     ) {
-        if (!downloadOnce(context, release, crashRecovery, skipVerification) || !release.isNightly) return
-        // A nightly rebuilt after the check replaced its asset. The fresh digest still comes from the GitHub API,
-        // and the signing-key check still applies to the new package.
-        val fresh = withContext(Dispatchers.IO) { runCatching(::fetchNightlyRelease).getOrNull() } ?: return
-        if (fresh.apk?.digest == null || fresh.updateKey == release.updateKey) return
-        if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(fresh)
-        downloadOnce(context, fresh, crashRecovery, skipVerification)
+        val retryNightly = downloadOnce(context, release, crashRecovery, skipVerification)
+        if (retryNightly && release.isNightly) {
+            // A nightly rebuilt after the check replaced its asset. The fresh digest still comes from the GitHub API,
+            // and the signing-key check still applies to the new package.
+            val fresh = withContext(Dispatchers.IO) { runCatching(::fetchNightlyRelease).getOrNull() }
+            if (fresh != null && fresh.apk?.digest != null && fresh.updateKey != release.updateKey) {
+                if (!crashRecovery) Settings.shared.cachedAvailableUpdateJson = json.encodeToString(fresh)
+                downloadOnce(context, fresh, crashRecovery, skipVerification)
+            }
+        }
+        if (autoInstallWhenReady) {
+            val downloaded = mutableState.value as? AppUpdateState.Downloaded ?: return
+            if (!downloaded.installing) {
+                if (canInstallPackages(context, crashRecovery)) {
+                    install(context, downloaded, crashRecovery)
+                } else {
+                    notifyInstallFallbackPrompt(context, crashRecovery)
+                }
+            }
+        }
+    }
+
+    suspend fun checkAndDownload(
+        context: Context,
+        crashRecovery: Boolean = false,
+    ) {
+        when (val current = mutableState.value) {
+            is AppUpdateState.Downloading -> {
+                return
+            }
+
+            is AppUpdateState.Downloaded -> {
+                if (!current.installing && canInstallPackages(context, crashRecovery)) {
+                    install(context, current, crashRecovery)
+                }
+                return
+            }
+
+            else -> {
+            }
+        }
+        val release =
+            (mutableState.value as? AppUpdateState.Available)?.release
+                ?: withContext(Dispatchers.IO) { cachedAvailableRelease() }
+                ?: check(context, crashRecovery = crashRecovery, preserveInstallError = true)
+                ?: return
+        download(context, release, crashRecovery = crashRecovery, autoInstallWhenReady = true)
     }
 
     private fun fetchNightlyRelease(): GitHubRelease? {
@@ -368,7 +447,7 @@ object AppUpdateManager {
                 .url(NIGHTLY_RELEASE_URL)
                 .header("Accept", "application/vnd.github+json")
                 .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                .header("User-Agent", "Rhythmy/${BuildConfig.VERSION_NAME}")
                 .build()
         return client
             .newCall(request)
@@ -401,17 +480,17 @@ object AppUpdateManager {
                 mutableState.value = AppUpdateState.Error(UpdateFailure.NO_APK, release)
                 return@withLock
             }
+            val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
+            val partial = File(updateDir, "Rhythmy-${release.version}.apk.part")
+            val output = File(updateDir, "Rhythmy-${release.version}.apk")
             runCatching {
                 check(asset.size in 1..MAX_APK_BYTES) { "Invalid update size" }
-                val updateDir = File(context.cacheDir, "updates").apply { mkdirs() }
                 updateDir.listFiles()?.forEach(File::delete)
-                val partial = File(updateDir, "Metrolist-${release.version}.apk.part")
-                val output = File(updateDir, "Metrolist-${release.version}.apk")
                 val request =
                     Request
                         .Builder()
                         .url(asset.downloadUrl)
-                        .header("User-Agent", "Metrolist/${BuildConfig.VERSION_NAME}")
+                        .header("User-Agent", "Rhythmy/${BuildConfig.VERSION_NAME}")
                         .build()
                 var downloaded = 0L
                 val call = client.newCall(request).also { activeDownload = it }
@@ -424,7 +503,11 @@ object AppUpdateManager {
                         error("Update response size mismatch")
                     }
                     check(updateDir.usableSpace > asset.size + MIN_FREE_SPACE_BYTES) { "Insufficient space for update" }
-                    val total = asset.size.takeIf { it > 0 } ?: body.contentLength()
+                    val total = asset.size.takeIf { it > 0 } ?: body.contentLength().coerceAtLeast(0L)
+                    var lastEmitBytes = 0L
+                    var lastEmitTimeMs = 0L
+                    var lastProgress = -1
+                    mutableState.value = AppUpdateState.Downloading(release, 0, 0L, total)
                     body.byteStream().use { input ->
                         partial.outputStream().buffered().use { target ->
                             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
@@ -439,27 +522,45 @@ object AppUpdateManager {
                                 target.write(buffer, 0, count)
                                 downloaded += count
                                 val progress = if (total > 0) ((downloaded * 100) / total).toInt().coerceIn(0, 100) else 0
-                                mutableState.value = AppUpdateState.Downloading(release, progress)
+                                val nowMs = SystemClock.elapsedRealtime()
+                                if (
+                                    progress != lastProgress ||
+                                    downloaded - lastEmitBytes >= PROGRESS_EMIT_BYTES ||
+                                    nowMs - lastEmitTimeMs >= PROGRESS_EMIT_INTERVAL_MS ||
+                                    downloaded == total
+                                ) {
+                                    lastProgress = progress
+                                    lastEmitBytes = downloaded
+                                    lastEmitTimeMs = nowMs
+                                    mutableState.value = AppUpdateState.Downloading(release, progress, downloaded, total)
+                                }
                             }
                         }
                     }
                 }
-                if (downloaded != asset.size || (!skipVerification && !verifyDigest(partial, asset.digest))) {
+                if (downloaded != asset.size || !isCompleteApkZip(partial)) {
+                    packageMismatch = true
+                    partial.delete()
+                    mutableState.value = AppUpdateState.Error(UpdateFailure.DOWNLOAD, release)
+                    return@runCatching
+                }
+                if (!skipVerification && !asset.digest.isNullOrBlank() && !verifyDigest(partial, asset.digest)) {
                     packageMismatch = true
                     partial.delete()
                     mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
                     return@runCatching
                 }
                 check(partial.renameTo(output)) { "Could not finalize update" }
-                // Android's installer still rejects an update signed by a different key.
+                // Android's installer rejects an update signed by a different key.
                 if (!skipVerification && !verifyApkIdentity(context, output)) {
                     output.delete()
-                    mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
+                    mutableState.value = AppUpdateState.Error(UpdateFailure.SIGNATURE, release)
                     return@runCatching
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)
                 mutableState.value = AppUpdateState.Downloaded(release, output, verified = !skipVerification)
             }.onFailure {
+                partial.delete()
                 mutableState.value =
                     if (activeDownload?.isCanceled() == true) {
                         AppUpdateState.Available(release)
@@ -811,11 +912,58 @@ object AppUpdateManager {
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(titleRes))
                 .setContentText(context.getString(textRes))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setContentIntent(pendingIntent)
                 .setDeleteIntent(dismissIntent)
                 .build()
         context.getSystemService(NotificationManager::class.java).notify(INSTALL_PROMPT_NOTIFICATION_ID, notification)
         return true
+    }
+
+    private fun notifyInstallFallbackPrompt(
+        context: Context,
+        crashRecovery: Boolean,
+    ) {
+        val foreground = foregroundActivityRef?.get()?.takeIf { !it.isFinishing && !it.isDestroyed }
+        if (foreground != null || !canPostNotifications(context)) return
+        val targetActivity = if (crashRecovery) CrashActivity::class.java else MainActivity::class.java
+        val intent =
+            Intent(context, targetActivity).apply {
+                action = if (crashRecovery) CrashActivity.ACTION_UPDATES else MainActivity.ACTION_UPDATES
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+        val pendingIntent =
+            PendingIntent.getActivity(
+                context,
+                INSTALL_PROMPT_NOTIFICATION_ID,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        val titleRes =
+            if (crashRecovery) {
+                R.string.crash_updates_install_prompt_notification_title
+            } else {
+                R.string.updates_install_prompt_notification_title
+            }
+        val textRes =
+            if (crashRecovery) {
+                R.string.crash_updates_install_prompt_notification_text
+            } else {
+                R.string.updates_install_prompt_notification_text
+            }
+        val notification =
+            NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(context.getString(titleRes))
+                .setContentText(context.getString(textRes))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true)
+                .build()
+        context.getSystemService(NotificationManager::class.java).notify(INSTALL_PROMPT_NOTIFICATION_ID, notification)
     }
 
     private fun cancelInstallPromptNotification(context: Context) {
@@ -955,18 +1103,51 @@ object AppUpdateManager {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
+        val downloadIntent =
+            Intent(context, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_UPDATES
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(MainActivity.EXTRA_START_UPDATE_DOWNLOAD, true)
+            }
+        val downloadPendingIntent =
+            PendingIntent.getActivity(
+                context,
+                NOTIFICATION_UPDATE_ACTION_ID,
+                downloadIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
         val notification =
             NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(Res.string.updates_notification_title, release.version))
                 .setContentText(getString(Res.string.updates_notification_text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
                 .setContentIntent(pendingIntent)
+                .addAction(0, getString(Res.string.updates_action), downloadPendingIntent)
                 .setAutoCancel(true)
                 .build()
         context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
         Settings.shared.lastNotifiedUpdateVersion = release.updateKey
     }
+
+    private fun isCompleteApkZip(file: File): Boolean =
+        runCatching {
+            if (!file.isFile || file.length() < 4L) return false
+            val header = ByteArray(4)
+            file.inputStream().use { input ->
+                if (input.read(header) != 4) return false
+            }
+            if (header[0] != 0x50.toByte() ||
+                header[1] != 0x4B.toByte() ||
+                header[2] != 0x03.toByte() ||
+                header[3] != 0x04.toByte()
+            ) {
+                return false
+            }
+            ZipFile(file).use { zip -> zip.entries().hasMoreElements() }
+        }.getOrDefault(false)
 
     private fun verifyDigest(
         file: File,
@@ -1052,12 +1233,17 @@ object AppUpdateManager {
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
-private const val CACHE_SOURCE = "github-releases-metrolist-v1"
+private const val CACHE_SOURCE = "github-releases-rhythmy-v1"
 private val PREFERRED_APK_NAMES =
     listOf(
+        "Rhythmy.apk",
+        "Rhythmy-release.apk",
+        "Rhythmy-Android-release.apk",
+        "androidApp-release.apk",
+        "app-release.apk",
+        "nightly-Rhythmy-Android-release.apk",
         "Metrolist.apk",
         "Metrolist-Android-release.apk",
-        "androidApp-release.apk",
         "nightly-Metrolist-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
