@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,17 +36,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.DownloadFailureCode
 import com.metrolist.android.playback.DownloadQueueState
 import com.metrolist.android.playback.DownloadRequest
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.isRunnable
-import com.metrolist.android.ui.screens.settings.SettingsSubScreen
+import com.metrolist.android.ui.rhythm.components.RhythmButtonSize
+import com.metrolist.android.ui.rhythm.components.RhythmButtonType
+import com.metrolist.android.ui.rhythm.components.RhythmButtonWeighted
+import com.metrolist.android.ui.rhythm.components.RhythmCardGroup
+import com.metrolist.android.ui.rhythm.components.RhythmCollapsibleHeaderScreen
+import com.metrolist.android.ui.rhythm.components.RhythmDivider
+import com.metrolist.android.ui.rhythm.components.RhythmGroupedButton
+import com.metrolist.android.ui.rhythm.components.RhythmHeaderAction
+import com.metrolist.android.ui.rhythm.theme.ExpressiveMaterialShape
+import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
+import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
+import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShape
+import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShapeFor
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.dismiss
@@ -63,13 +80,13 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.downloads_empty
 import com.metrolist.shared.generated.resources.downloads_empty_hint
 import com.metrolist.shared.generated.resources.downloads_failed_banner
-import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.queued
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -80,41 +97,77 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
     val manager: SongDownloadManager = koinInject()
     val requests by manager.requests.collectAsStateWithLifecycle()
     val visible = remember(requests) { requests.pendingDownloads() }
-    SettingsSubScreen(
-        title = stringResource(Res.string.downloads),
-        onNavigateBack = onNavigateBack,
-        contentScrollable = false,
-        actions = {
+    val bottomInset = LocalMiniPlayerBottomInset.current
+    val pauseAllDesc = stringResource(Res.string.download_pause_all)
+    val resumeAllDesc = stringResource(Res.string.download_resume_all)
+    val cancelAllDesc = stringResource(Res.string.download_cancel_all)
+
+    val headerActions =
+        buildList {
             if (visible.any { it.state.isRunnable }) {
-                IconButton(onClick = manager::pauseAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.download_pause_all))
-                }
+                add(
+                    RhythmHeaderAction(
+                        onClick = manager::pauseAll,
+                        icon = MetrolistIcons.Filled.Pause,
+                        contentDescription = pauseAllDesc,
+                    ),
+                )
             }
             if (visible.any { it.state == DownloadQueueState.PAUSED }) {
-                IconButton(onClick = manager::resumeAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.download_resume_all))
-                }
+                add(
+                    RhythmHeaderAction(
+                        onClick = manager::resumeAll,
+                        icon = MetrolistIcons.Filled.PlayArrow,
+                        contentDescription = resumeAllDesc,
+                    ),
+                )
             }
             if (visible.isNotEmpty()) {
-                IconButton(onClick = manager::cancelAll, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.Close, stringResource(Res.string.download_cancel_all))
-                }
+                add(
+                    RhythmHeaderAction(
+                        onClick = manager::cancelAll,
+                        icon = MetrolistIcons.Default.Close,
+                        contentDescription = cancelAllDesc,
+                    ),
+                )
             }
-        },
-    ) {
+        }
+
+    RhythmCollapsibleHeaderScreen(
+        title = stringResource(Res.string.downloads),
+        showBackButton = true,
+        onBackClick = onNavigateBack,
+        headerActions = headerActions,
+    ) { contentModifier ->
         if (visible.isEmpty()) {
-            DownloadsEmptyState()
+            DownloadsEmptyState(modifier = contentModifier.padding(bottom = bottomInset))
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                items(visible, key = { it.song.id }) { request ->
-                    DownloadQueueRow(request, manager, Modifier.animateItem())
+            LazyColumn(
+                modifier = contentModifier.fillMaxSize().padding(horizontal = 16.dp),
+                contentPadding = PaddingValues(top = 8.dp, bottom = bottomInset + 24.dp),
+            ) {
+                item(key = "downloads_queue_card") {
+                    RhythmCardGroup(
+                        shape = RhythmExpressiveShapeTokens.Large,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        visible.forEachIndexed { index, request ->
+                            DownloadQueueRow(
+                                request = request,
+                                manager = manager,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            )
+                            if (index < visible.lastIndex) {
+                                RhythmDivider()
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
     var appeared by remember { mutableStateOf(false) }
@@ -129,6 +182,8 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>(),
         label = "downloadsEmptyAlpha",
     )
+    val badgeShape = rememberRhythmExpressiveShape(ExpressiveMaterialShape.COOKIE_9)
+
     Box(
         modifier =
             modifier
@@ -146,7 +201,7 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.secondaryContainer,
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = badgeShape,
                 modifier = Modifier.size(112.dp),
             ) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -154,7 +209,7 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
                         MetrolistIcons.Outlined.Download,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(52.dp),
+                        modifier = Modifier.size(48.dp),
                     )
                 }
             }
@@ -162,6 +217,7 @@ private fun DownloadsEmptyState(modifier: Modifier = Modifier) {
             Text(
                 text = stringResource(Res.string.downloads_empty),
                 style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
@@ -188,18 +244,20 @@ internal fun DownloadQueuePanel(
     if (pending.isEmpty()) return
     val failedCount = pending.count { it.state == DownloadQueueState.FAILED }
     val waitingCount = pending.size - failedCount
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium,
-        modifier = modifier.fillMaxWidth(),
+
+    RhythmCardGroup(
+        modifier = modifier,
+        shape = RhythmExpressiveShapeTokens.Large,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     if (waitingCount > 0) {
                         Text(
                             pluralStringResource(Res.plurals.download_queue_pending, waitingCount, waitingCount),
                             style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                     if (failedCount > 0) {
@@ -207,33 +265,66 @@ internal fun DownloadQueuePanel(
                             pluralStringResource(Res.plurals.downloads_failed_banner, failedCount, failedCount),
                             style = if (waitingCount > 0) MaterialTheme.typography.bodySmall else MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Medium,
                         )
                     }
                 }
-                TextButton(onClick = onSeeAll, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.see_all)) }
-            }
-            pending.take(PANEL_ROWS).forEach { DownloadQueueRow(it, manager) }
-            Row(Modifier.align(Alignment.End)) {
-                if (failedCount > 0) {
-                    TextButton(
-                        onClick = manager::dismissFailed,
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.dismiss)) }
-                    TextButton(onClick = manager::retryFailed, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                TextButton(onClick = onSeeAll, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.see_all))
                 }
-                when {
-                    pending.any { it.state.isRunnable } -> {
-                        TextButton(
-                            onClick = manager::pauseAll,
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.download_pause_all)) }
-                    }
+            }
 
-                    pending.any { it.state == DownloadQueueState.PAUSED } -> {
-                        TextButton(
-                            onClick = manager::resumeAll,
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.download_resume_all)) }
+            pending.take(PANEL_ROWS).forEach { request ->
+                DownloadQueueRow(request, manager, modifier = Modifier.padding(vertical = 4.dp))
+            }
+
+            Spacer(Modifier.height(4.dp))
+
+            val hasFailed = failedCount > 0
+            val canPauseAll = pending.any { it.state.isRunnable }
+            val canResumeAll = pending.any { it.state == DownloadQueueState.PAUSED }
+            if (hasFailed || canPauseAll || canResumeAll) {
+                RhythmGroupedButton(
+                    modifier = Modifier.padding(top = 4.dp),
+                    size = RhythmButtonSize.Small,
+                    isFillMaxWidth = false,
+                ) {
+                    if (hasFailed) {
+                        RhythmButtonWeighted(
+                            onClick = manager::dismissFailed,
+                            type = RhythmButtonType.Tonal,
+                            size = RhythmButtonSize.Small,
+                            text = stringResource(Res.string.dismiss),
+                            useWeight = false,
+                        )
+                        RhythmButtonWeighted(
+                            onClick = manager::retryFailed,
+                            type = RhythmButtonType.Filled,
+                            size = RhythmButtonSize.Small,
+                            text = stringResource(Res.string.retry),
+                            useWeight = false,
+                        )
+                    }
+                    when {
+                        canPauseAll -> {
+                            RhythmButtonWeighted(
+                                onClick = manager::pauseAll,
+                                type = RhythmButtonType.Tonal,
+                                size = RhythmButtonSize.Small,
+                                text = stringResource(Res.string.download_pause_all),
+                                useWeight = false,
+                            )
+                        }
+
+                        canResumeAll -> {
+                            RhythmButtonWeighted(
+                                onClick = manager::resumeAll,
+                                type = RhythmButtonType.Tonal,
+                                size = RhythmButtonSize.Small,
+                                text = stringResource(Res.string.download_resume_all),
+                                useWeight = false,
+                            )
+                        }
                     }
                 }
             }
@@ -248,12 +339,29 @@ private fun DownloadQueueRow(
     modifier: Modifier = Modifier,
 ) {
     val songId = request.song.id
-    Row(modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    val artworkShape =
+        rememberRhythmExpressiveShapeFor(
+            target = ExpressiveShapeTarget.SONG_ART,
+            fallbackShape = RoundedCornerShape(12.dp),
+        )
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        AsyncImage(
+            url = request.song.thumbnail,
+            contentDescription = request.song.title,
+            shape = artworkShape,
+            modifier = Modifier.size(48.dp).clip(artworkShape),
+        )
+
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
                 request.song.title,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = if (Settings.shared.multilineSongTitles) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
             val progress = request.totalBytes?.takeIf { it > 0 }?.let { (request.downloadedBytes.toFloat() / it).coerceIn(0f, 1f) }
@@ -303,27 +411,45 @@ private fun DownloadQueueRow(
                 }
             }
         }
+
         when (request.state) {
             DownloadQueueState.RUNNING, DownloadQueueState.QUEUED -> {
-                IconButton(onClick = { manager.pause(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.pause))
+                FilledTonalIconButton(
+                    onClick = { manager.pause(songId) },
+                    modifier = Modifier.size(36.dp),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(MetrolistIcons.Filled.Pause, stringResource(Res.string.pause), modifier = Modifier.size(18.dp))
                 }
             }
 
             DownloadQueueState.PAUSED -> {
-                IconButton(onClick = { manager.resume(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.continue_action))
+                FilledTonalIconButton(
+                    onClick = { manager.resume(songId) },
+                    modifier = Modifier.size(36.dp),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(MetrolistIcons.Filled.PlayArrow, stringResource(Res.string.continue_action), modifier = Modifier.size(18.dp))
                 }
             }
 
             else -> {
-                IconButton(onClick = { manager.retryFailed(songId) }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry))
+                FilledTonalIconButton(
+                    onClick = { manager.retryFailed(songId) },
+                    modifier = Modifier.size(36.dp),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(MetrolistIcons.Filled.Refresh, stringResource(Res.string.retry), modifier = Modifier.size(18.dp))
                 }
             }
         }
-        IconButton(onClick = { manager.cancel(request.song) }, shapes = IconButtonDefaults.shapes()) {
-            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.remove))
+
+        FilledTonalIconButton(
+            onClick = { manager.cancel(request.song) },
+            modifier = Modifier.size(36.dp),
+            shapes = IconButtonDefaults.shapes(),
+        ) {
+            Icon(MetrolistIcons.Default.Close, stringResource(Res.string.remove), modifier = Modifier.size(18.dp))
         }
     }
 }

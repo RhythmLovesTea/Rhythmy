@@ -12,11 +12,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.menu.SongDetailsContent
-import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import org.koin.compose.koinInject
 
@@ -33,7 +33,11 @@ fun SongDetailsSheet(
     val currentResource by playerConnection.currentPlaybackResource.collectAsState()
     val currentVolume by playerConnection.volume.collectAsState()
     val sheetState = rememberModalSheetState(SheetValue.Hidden)
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, shape = ComponentShapes.BottomSheetShape) {
+    AdaptiveModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RhythmExpressiveShapeTokens.BottomSheet,
+    ) {
         SongDetailsContent(song, database, playbackResource ?: currentResource, volume ?: currentVolume)
     }
 }

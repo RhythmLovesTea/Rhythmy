@@ -35,6 +35,10 @@ import androidx.compose.ui.res.colorResource
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.WindowCompat
 import com.metrolist.android.extensions.findActivity
+import com.metrolist.android.ui.rhythm.theme.RhythmShapes
+import com.metrolist.android.ui.rhythm.theme.applyRhythmExpressiveColors
+import com.metrolist.android.ui.rhythm.theme.resolveRhythmColorScheme
+import com.metrolist.android.ui.rhythm.theme.resolveRhythmIntensity
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -75,17 +79,47 @@ fun MetrolistTheme(
     }
     val isTv = remember(context) { context.isAndroidTv() }
     val paletteStyle = Settings.shared.themePaletteStyle
+    val rhythmColorPreset = Settings.shared.rhythmColorPreset
+    val rhythmThemeIntensity = Settings.shared.rhythmThemeIntensity
+    val rhythmExpressiveColors = Settings.shared.rhythmExpressiveColors
+    val rhythmUseRhythmShapes = Settings.shared.rhythmUseRhythmShapes
 
     val useSystemDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
+    val effectiveContrast = maxOf(contrast.toDouble(), resolveRhythmIntensity(rhythmThemeIntensity).first)
 
     val baseColorScheme =
-        if (useSystemDynamicColor) {
+        if (!themeColorFromArtwork && rhythmColorPreset.isNotBlank()) {
+            val generateRhythmScheme = {
+                resolveRhythmColorScheme(
+                    schemeName = rhythmColorPreset,
+                    darkTheme = darkTheme,
+                    themeIntensity = rhythmThemeIntensity,
+                    systemContrast = contrast.toDouble(),
+                )
+            }
+            key(darkTheme, contrast) {
+                val initial = remember { (rhythmColorPreset to rhythmThemeIntensity) to generateRhythmScheme() }
+                val scheme by produceState(
+                    initialValue = initial.second,
+                    key1 = rhythmColorPreset,
+                    key2 = rhythmThemeIntensity,
+                ) {
+                    value =
+                        if (initial.first == (rhythmColorPreset to rhythmThemeIntensity)) {
+                            initial.second
+                        } else {
+                            withContext(Dispatchers.Default) { generateRhythmScheme() }
+                        }
+                }
+                scheme
+            }
+        } else if (useSystemDynamicColor) {
             val configuration = LocalConfiguration.current
             val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
-            remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
-                val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
+            remember(context, configuration, darkTheme, effectiveContrast, paletteStyle, wallpaperSeed) {
+                val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, effectiveContrast) }
                 if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
                     systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
                         Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
@@ -101,11 +135,11 @@ fun MetrolistTheme(
                     themeColor,
                     darkTheme,
                     paletteStyle,
-                    contrast.toDouble(),
+                    effectiveContrast,
                     seedFromArtwork = themeColorFromArtwork,
                 )
             }
-            key(darkTheme, contrast) {
+            key(darkTheme, effectiveContrast) {
                 val initial =
                     remember(themeColorFromArtwork) { (themeColor to themeColorFromArtwork to paletteStyle) to generateScheme() }
                 val scheme by produceState(
@@ -125,12 +159,21 @@ fun MetrolistTheme(
             }
         }
 
-    val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
+    val expressiveColorScheme =
+        remember(baseColorScheme, rhythmExpressiveColors, darkTheme) {
+            if (rhythmExpressiveColors) {
+                applyRhythmExpressiveColors(baseColorScheme, darkTheme)
             } else {
                 baseColorScheme
+            }
+        }
+
+    val colorScheme =
+        remember(expressiveColorScheme, pureBlack, darkTheme) {
+            if (darkTheme && pureBlack) {
+                expressiveColorScheme.pureBlack()
+            } else {
+                expressiveColorScheme
             }
         }
 
@@ -145,7 +188,7 @@ fun MetrolistTheme(
     MaterialExpressiveTheme(
         colorScheme = animatedColorScheme,
         typography = getAppTypography(),
-        shapes = MetrolistShapes,
+        shapes = if (rhythmUseRhythmShapes) RhythmShapes else MetrolistShapes,
         motionScheme = motionScheme,
     ) {
         CompositionLocalProvider(LocalIsTv provides isTv) {

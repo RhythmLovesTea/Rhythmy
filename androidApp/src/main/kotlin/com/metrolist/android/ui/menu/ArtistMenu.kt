@@ -8,13 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuSheetContent
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.unblock
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.pluralStringResource
@@ -92,6 +92,6 @@ fun ArtistMenu(
             onHideFromLibrary = onHideFromLibrary,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss) {
-        MediaMenuSheetContent(model)
+        RhythmMediaMenuSheetContent(model)
     }
 }

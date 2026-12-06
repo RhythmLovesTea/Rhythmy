@@ -64,6 +64,9 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.launchSystemEqualizer
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
+import com.metrolist.android.ui.rhythm.components.RhythmActionCardGroup
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuHeader
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuPrimaryActions
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
@@ -103,8 +106,6 @@ import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
-import com.metrolist.shared.ui.components.PlayerMenuActionGroup
-import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TempoPitchControls
@@ -113,7 +114,6 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
@@ -128,7 +128,6 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
-import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.launch
@@ -311,7 +310,7 @@ fun PlayerMenu(
                                 ),
                         ) {
                             item {
-                                ExpressiveMediaMenuHeader(
+                                RhythmMediaMenuHeader(
                                     title = songTitle,
                                     subtitle = artistName,
                                     thumbnail = thumbnail,
@@ -325,7 +324,7 @@ fun PlayerMenu(
                             }
 
                             if (extraActions.isNotEmpty()) {
-                                item { PlayerMenuActionGroup(actions = extraActions) }
+                                item { RhythmActionCardGroup(actions = extraActions) }
                             }
 
                             item {
@@ -392,7 +391,7 @@ fun PlayerMenu(
                             }
 
                             item {
-                                PlayerMenuPrimaryActions(
+                                RhythmMediaMenuPrimaryActions(
                                     actions =
                                         songPrimaryActions(
                                             onDismiss = onDismiss,
@@ -412,7 +411,7 @@ fun PlayerMenu(
 
                             if (isGuest) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    RhythmActionCardGroup(
                                         actions =
                                             listOf(
                                                 suggestToHostMenuAction(onDismiss) {
@@ -425,11 +424,11 @@ fun PlayerMenu(
                             }
 
                             deleteUploadAction?.let { action ->
-                                item { PlayerMenuActionGroup(actions = listOf(action)) }
+                                item { RhythmActionCardGroup(actions = listOf(action)) }
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                RhythmActionCardGroup(
                                     actions =
                                         buildList {
                                             artistAction?.let(::add)
@@ -451,7 +450,7 @@ fun PlayerMenu(
 
                             if (uiState.isVideoModeActive && !isInListenTogetherRoom) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    RhythmActionCardGroup(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
@@ -466,7 +465,7 @@ fun PlayerMenu(
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                RhythmActionCardGroup(
                                     actions =
                                         buildList {
                                             add(
@@ -558,7 +557,7 @@ fun PlayerMenu(
 
                             if (Settings.shared.listenTogetherEnabled) {
                                 item {
-                                    PlayerMenuActionGroup(
+                                    RhythmActionCardGroup(
                                         actions =
                                             listOf(
                                                 PlayerMenuAction(
@@ -575,7 +574,7 @@ fun PlayerMenu(
                             }
 
                             item {
-                                PlayerMenuActionGroup(
+                                RhythmActionCardGroup(
                                     actions =
                                         listOfNotNull(
                                             equalizerMenuAction(onOpen = {
@@ -667,7 +666,7 @@ private fun VideoResolutionPage(
             }
         }
         item {
-            PlayerMenuActionGroup(
+            RhythmActionCardGroup(
                 actions =
                     selectableQualities.map { quality ->
                         PlayerMenuAction(

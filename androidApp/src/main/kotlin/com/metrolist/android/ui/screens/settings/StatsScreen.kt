@@ -19,6 +19,8 @@ import com.metrolist.android.ui.LocalImmersiveContent
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmStatsDetailScreen
+import com.metrolist.android.ui.rhythm.screens.RhythmStatsScreen
 import com.metrolist.android.utils.shareImage
 import com.metrolist.android.viewmodels.StatsPeriod
 import com.metrolist.android.viewmodels.StatsUiState
@@ -43,9 +45,7 @@ import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.StatisticsDetail
-import com.metrolist.shared.ui.screens.StatisticsDetailScreen
 import com.metrolist.shared.ui.screens.StatisticsItem
-import com.metrolist.shared.ui.screens.StatisticsScreen
 import com.metrolist.shared.ui.screens.StatisticsUiState
 import com.metrolist.shared.ui.screens.statisticsPlayCountDuration
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
@@ -95,7 +95,7 @@ fun StatsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val playItem = rememberStatisticsPlaybackAction()
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel)
-    StatisticsScreen(
+    RhythmStatsScreen(
         exportLabel = shareLabel,
         onExport = { shareImage(context, it, shareLabel) },
         state =
@@ -162,7 +162,7 @@ fun StatsDetailScreen(
             StatisticsDetail.ALBUMS -> uiState.topAlbums.mapIndexed { index, item -> item.toStatisticsItem(index) }
             StatisticsDetail.ARTISTS -> uiState.topArtists.mapIndexed { index, item -> item.toStatisticsItem(index) }
         }
-    StatisticsDetailScreen(
+    RhythmStatsDetailScreen(
         detail = selectedDetail,
         items = items,
         onNavigateBack = onNavigateBack,

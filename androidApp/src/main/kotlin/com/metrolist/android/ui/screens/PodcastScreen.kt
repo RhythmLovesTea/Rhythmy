@@ -24,6 +24,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.PodcastMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmPodcastScreen
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.removed_from_library
@@ -36,7 +37,6 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.screens.PodcastContent
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.viewmodels.PodcastPager
@@ -107,7 +107,7 @@ fun PodcastScreen(
         val currentPage = page
         val currentSong by playerConnection?.currentSong?.collectAsState() ?: remember { mutableStateOf(null) }
         val isPlaying by playerConnection?.isPlaying?.collectAsState() ?: remember { mutableStateOf(false) }
-        PodcastContent(
+        RhythmPodcastScreen(
             page = currentPage,
             isLoading = paging.isLoading || (page == null && paging.error == null),
             isSaving = isSaving,

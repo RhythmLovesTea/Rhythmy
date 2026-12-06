@@ -2,12 +2,12 @@ package com.metrolist.android.ui.menu
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuSheetContent
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.menu.playlistMediaMenuModel
 
@@ -61,7 +61,7 @@ fun PlaylistMenu(
             onDelete = onDelete,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
-        MediaMenuSheetContent(model)
+        RhythmMediaMenuSheetContent(model)
     }
     download.confirmationDialog(onDismiss)
 }

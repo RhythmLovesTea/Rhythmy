@@ -5,7 +5,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
@@ -34,6 +34,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.ui.rhythm.navigation.RhythmNavigationScaffold
+import com.metrolist.android.ui.rhythm.navigation.rhythmFloatingSearchButtonShape
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
@@ -156,6 +158,8 @@ fun MetrolistNavigationScaffold(
     val recognizeNearbyMusic = stringResource(Res.string.recognize_nearby_music)
     val usesNavigationRail = !navigationSuiteType.isNavigationBar
     val itemFocusRequesters = remember(screens) { screens.map { FocusRequester() } }
+    val searchButtonShape = rhythmFloatingSearchButtonShape()
+    val useFloatingRail = Settings.shared.floatingNavBar && !useDesktopUi && !isTv
 
     fun searchLongPressModifier(screen: Screen): Modifier =
         if (screen == Screen.Search && Settings.shared.voiceSearchEnabled) {
@@ -186,68 +190,97 @@ fun MetrolistNavigationScaffold(
             Modifier
         }
 
-    AdaptiveNavigationScaffold(
-        layout = adaptiveLayout,
-        items = items,
-        selectedKey = selectedScreen,
-        onSelect = { screen ->
-            if (screen == Screen.Search && suppressSearchClick) {
-                suppressSearchClick = false
-            } else {
-                hapticManager.perform(HapticEvent.PRESS)
-                val shouldScrollToTop =
-                    navigationState.topLevelRoute == screen &&
-                        (screen == Screen.Home || screen == Screen.Library)
-                navigator.navigate(screen)
-                if (shouldScrollToTop) onScrollToTop(screen)
+    val onSelectScreen: (Screen) -> Unit = { screen ->
+        if (screen == Screen.Search && suppressSearchClick) {
+            suppressSearchClick = false
+        } else {
+            hapticManager.perform(HapticEvent.PRESS)
+            val shouldScrollToTop =
+                navigationState.topLevelRoute == screen &&
+                    (screen == Screen.Home || screen == Screen.Library)
+            navigator.navigate(screen)
+            if (shouldScrollToTop) onScrollToTop(screen)
+        }
+    }
+
+    val navItemModifier: @Composable (Screen) -> Modifier = { screen ->
+        val index = screens.indexOf(screen)
+        val focusShape =
+            when {
+                usesNavigationRail -> RoundedCornerShape(16.dp)
+                useFloatingNavigation && screen == Screen.Search -> searchButtonShape
+                else -> CircleShape
             }
-        },
-        modifier = modifier.background(containerColor),
-        navigationVisible = navigationVisible,
-        floatingNavigation = useFloatingNavigation,
-        onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
-        floatingSeparateKey = Screen.Search.takeIf { it in screens },
-        navigationSuiteType = navigationSuiteType,
-        navigationSuiteColors =
-            NavigationSuiteDefaults.colors(
-                navigationBarContainerColor = Color.Transparent,
-                navigationRailContainerColor = Color.Transparent,
-            ),
-        containerColor = Color.Transparent,
-        isSidebarExpanded = false,
-        isSidebarExpandable = false,
-        navigationItemVerticalArrangement = Arrangement.Center,
-        itemModifier = { screen ->
-            val index = screens.indexOf(screen)
-            searchLongPressModifier(screen)
-                .focusProperties { canFocus = navigationVisible }
-                .tvFocusHighlight(
-                    shape = RoundedCornerShape(16.dp),
-                    scale = 1.04f,
-                    bringIntoView = false,
-                ).then(
-                    if (usesNavigationRail && isTv) {
-                        Modifier.focusRequester(itemFocusRequesters[index]).focusProperties {
-                            up = itemFocusRequesters.getOrNull(index - 1) ?: FocusRequester.Cancel
-                            down = itemFocusRequesters.getOrNull(index + 1) ?: bottomExitFocusRequester
-                            left = if (layoutDirection == LayoutDirection.Ltr) FocusRequester.Cancel else contentFocusRequester
-                            right = if (layoutDirection == LayoutDirection.Ltr) contentFocusRequester else FocusRequester.Cancel
-                        }
-                    } else if (usesNavigationRail && index == screens.lastIndex) {
-                        Modifier.focusProperties { down = bottomExitFocusRequester }
-                    } else {
-                        Modifier
-                    },
-                ).then(
-                    if (usesNavigationRail && selectedScreen == screen) {
-                        Modifier.focusRequester(selectedItemFocusRequester)
-                    } else {
-                        Modifier
-                    },
-                )
-        },
-        content = { content() },
-    )
+        searchLongPressModifier(screen)
+            .focusProperties { canFocus = navigationVisible }
+            .tvFocusHighlight(
+                shape = focusShape,
+                scale = 1.04f,
+                bringIntoView = false,
+            ).then(
+                if (usesNavigationRail && isTv) {
+                    Modifier.focusRequester(itemFocusRequesters[index]).focusProperties {
+                        up = itemFocusRequesters.getOrNull(index - 1) ?: FocusRequester.Cancel
+                        down = itemFocusRequesters.getOrNull(index + 1) ?: bottomExitFocusRequester
+                        left = if (layoutDirection == LayoutDirection.Ltr) FocusRequester.Cancel else contentFocusRequester
+                        right = if (layoutDirection == LayoutDirection.Ltr) contentFocusRequester else FocusRequester.Cancel
+                    }
+                } else if (usesNavigationRail && index == screens.lastIndex) {
+                    Modifier.focusProperties { down = bottomExitFocusRequester }
+                } else {
+                    Modifier
+                },
+            ).then(
+                if (usesNavigationRail && selectedScreen == screen) {
+                    Modifier.focusRequester(selectedItemFocusRequester)
+                } else {
+                    Modifier
+                },
+            )
+    }
+
+    if (useDesktopUi) {
+        AdaptiveNavigationScaffold(
+            layout = adaptiveLayout,
+            items = items,
+            selectedKey = selectedScreen,
+            onSelect = onSelectScreen,
+            modifier = modifier.background(containerColor),
+            navigationVisible = navigationVisible,
+            floatingNavigation = useFloatingNavigation,
+            onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
+            floatingSeparateKey = Screen.Search.takeIf { it in screens },
+            navigationSuiteType = navigationSuiteType,
+            navigationSuiteColors =
+                NavigationSuiteDefaults.colors(
+                    navigationBarContainerColor = Color.Transparent,
+                    navigationRailContainerColor = Color.Transparent,
+                ),
+            containerColor = Color.Transparent,
+            isSidebarExpanded = false,
+            isSidebarExpandable = false,
+            navigationItemVerticalArrangement = Arrangement.Center,
+            itemModifier = navItemModifier,
+            content = { content() },
+        )
+    } else {
+        RhythmNavigationScaffold(
+            layout = adaptiveLayout,
+            items = items,
+            selectedKey = selectedScreen,
+            onSelect = onSelectScreen,
+            modifier = modifier.background(containerColor),
+            navigationVisible = navigationVisible,
+            floatingNavigation = useFloatingNavigation,
+            floatingRail = useFloatingRail,
+            floatingSeparateKey = Screen.Search.takeIf { it in screens },
+            onFloatingNavigationOccupiedHeightChanged = onFloatingNavigationOccupiedHeightChanged,
+            navigationSuiteType = navigationSuiteType,
+            containerColor = Color.Transparent,
+            itemModifier = navItemModifier,
+            content = content,
+        )
+    }
 }
 
 private fun floatingNavigationItems(): List<Screen> =

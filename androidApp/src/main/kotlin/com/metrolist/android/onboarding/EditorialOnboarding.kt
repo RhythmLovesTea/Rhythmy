@@ -38,8 +38,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.metrolist.android.R
-import com.metrolist.android.ui.component.Material3SettingsGroup
-import com.metrolist.android.ui.component.Material3SettingsItem
+import com.metrolist.android.ui.rhythm.components.RhythmSettingsGroup
+import com.metrolist.android.ui.rhythm.components.RhythmSettingsItem
+import com.metrolist.android.ui.rhythm.components.SettingsPalettes
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
@@ -177,25 +178,27 @@ private fun MigratedAccountsCard(
     migrated: Boolean,
 ) {
     Box(Modifier.fillMaxWidth().padding(top = 32.dp)) {
-        Material3SettingsGroup(
+        RhythmSettingsGroup(
+            palette = SettingsPalettes.SkyBlue,
             items =
                 if (accounts.isEmpty()) {
                     listOf(
-                        Material3SettingsItem(
+                        RhythmSettingsItem(
                             icon = MetrolistIcons.Filled.Info,
+                            palette = SettingsPalettes.SkyBlue,
                             title = { Text(stringResource(Res.string.onboarding_no_saved_accounts)) },
                         ),
                     )
                 } else {
                     accounts.map { account ->
-                        Material3SettingsItem(
+                        RhythmSettingsItem(
+                            palette = SettingsPalettes.SkyBlue,
                             leadingContent = { OnboardingAccountAvatar(account, migrated) },
                             title = { Text(account.displayName, maxLines = 1) },
                             description = { Text(account.service) },
                         )
                     }
                 },
-            horizontalPadding = 0.dp,
         )
     }
 }

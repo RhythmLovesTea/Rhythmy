@@ -4,21 +4,12 @@ package com.metrolist.android.ui.screens
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -35,6 +26,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.components.handleItemClick
+import com.metrolist.android.ui.rhythm.components.RhythmButtonSize
+import com.metrolist.android.ui.rhythm.components.RhythmButtonType
+import com.metrolist.android.ui.rhythm.components.RhythmButtonWeighted
+import com.metrolist.android.ui.rhythm.components.RhythmGroupedButton
+import com.metrolist.android.ui.rhythm.screens.RhythmBrowseScreen
 import com.metrolist.android.viewmodels.HomeSectionViewModel
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
@@ -50,12 +46,10 @@ import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.isVideoShelf
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.screens.BrowseContent
 import com.metrolist.shared.ui.screens.HomeShelfBuilder
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
-import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -89,7 +83,7 @@ fun HomeSectionScreen(
             .firstOrNull { it.pageKey == sectionKey }
             ?.toHomeSection()
     if (initialSection == null) {
-        BrowseContent(
+        RhythmBrowseScreen(
             page = BrowsePageData(title = title),
             sectionPage = true,
             isLoading = homeState.isLoading || homeState.isRestoringCache,
@@ -132,7 +126,7 @@ fun HomeSectionScreen(
     val showSongActions = songs.isNotEmpty() && visiblePage.sections.all { shelf -> shelf.items.all { it is SongItem } }
     val loadError = stringResource(Res.string.error)
 
-    BrowseContent(
+    RhythmBrowseScreen(
         page = visiblePage,
         title = title,
         sectionPage = true,
@@ -197,30 +191,25 @@ internal fun HomeSectionActions(
     onShuffle: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
+        RhythmGroupedButton(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            size = RhythmButtonSize.Medium,
+            isFillMaxWidth = true,
         ) {
-            Button(
+            RhythmButtonWeighted(
                 onClick = onPlayAll,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.play))
-            }
-            FilledTonalButton(
+                text = stringResource(Res.string.play),
+                icon = MetrolistIcons.Default.PlayArrow,
+                type = RhythmButtonType.Filled,
+            )
+            RhythmButtonWeighted(
                 onClick = onShuffle,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.shuffle))
-            }
+                text = stringResource(Res.string.shuffle),
+                icon = MetrolistIcons.Rounded.Shuffle,
+                type = RhythmButtonType.Tonal,
+            )
         }
 
-        HorizontalDivider(Modifier.padding(top = 18.dp))
+        HorizontalDivider(Modifier.padding(top = 14.dp, bottom = 4.dp))
     }
 }

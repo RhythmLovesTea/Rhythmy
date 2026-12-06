@@ -9,21 +9,18 @@ package com.metrolist.android.ui.menu
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.metrolist.android.ui.component.Material3CardItem
-import com.metrolist.android.ui.component.Material3CardsGroup
+import com.metrolist.android.ui.rhythm.components.RhythmQueueMenuSheetContent
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.menu.QueueMenuSheetContent
 import com.metrolist.shared.ui.menu.queueMediaMenuModel
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import kotlinx.coroutines.launch
@@ -100,19 +97,6 @@ fun QueueMenu(
             onDislike = onDislike,
         )
     MediaMenuBottomSheet(onDismissRequest = onDismiss, scrollContent = false, sheetState = menuSheetState) {
-        QueueMenuSheetContent(model, duration, isLiked, onLike) { actions ->
-            Material3CardsGroup(
-                items =
-                    actions.map { action ->
-                        Material3CardItem(
-                            icon = action.icon,
-                            title = { Text(action.title) },
-                            description = action.description?.let { description -> { Text(description) } },
-                            enabled = action.enabled,
-                            onClick = action.onClick,
-                        )
-                    },
-            )
-        }
+        RhythmQueueMenuSheetContent(model, duration, isLiked, onLike)
     }
 }

@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
+    <string name="app_name" translatable="false">Rhythmy</string>
+    <string name="account_menu_license" translatable="false">GPL-3.0 Rhythmy\nRhythm Grover</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
     <string name="home">Home</string>
@@ -268,7 +268,7 @@
     <string name="edit_playlist">Edit playlist</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local">Only in Rhythmy</string>
     <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
     <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
@@ -511,8 +511,8 @@
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Automatically add similar songs to radio and mix queues when they near the end</string>
     <string name="classic_recommendations">Classic recommendations</string>
-    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
+    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Rhythmy 13</string>
+    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Rhythmy 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Skip silence</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
@@ -744,7 +744,7 @@
     <!-- Translators: Label for credits desktop lead in the About screen. -->
     <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
-    <string name="credits_creator">Creator of Metrolist</string>
+    <string name="credits_creator">Creator of Rhythmy</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
     <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
@@ -770,7 +770,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Support Rhythmy's development by supporting the developers behind it. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -779,17 +779,19 @@
     <string name="brand_telegram" translatable="false">Telegram</string>
     <!-- Translators: Brand name for the source repository host in the About screen. -->
     <string name="brand_github" translatable="false">GitHub</string>
+    <string name="brand_instagram" translatable="false">Instagram</string>
     <!-- Translators: Imperative action label for credits view repo in the About screen. -->
     <!-- Translators: Label for credits license name in the About screen. -->
     <string name="credits_license_name">License</string>
     <!-- Translators: Supporting text beneath the credits license option in the About screen. -->
-    <string name="credits_license_desc">Metrolist is licensed under GPL-3.0</string>
+    <string name="credits_license_desc">Rhythmy is licensed under GPL-3.0</string>
     <!-- Translators: Confirmation prompt for wanna play favorite song; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Message explaining yeah; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits collaborators section in the About screen. -->
     <string name="credits_collaborators_section">Collaborators</string>
     <string name="credits_leads_section">Leads</string>
     <string name="credits_creator_section">Creator</string>
+    <string name="credits_creator_name" translatable="false">Rhythm Grover</string>
     <!-- Translators: Label for community and info in the About screen. -->
     <!-- Translators: Label for buy mo a coffee; retained for translation compatibility but not currently referenced by app code. -->
 
@@ -803,7 +805,7 @@
     <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <!-- Translators: Label for listen to metrolist in the Discord integration. -->
-    <string name="discord_listen_to_metrolist">Listen to Metrolist</string>
+    <string name="discord_listen_to_metrolist">Listen to Rhythmy</string>
     <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
     <string name="discord_login_description">Connect your Discord account</string>
     <!-- Translators: Label for rich presence in the Discord integration. -->
@@ -813,7 +815,7 @@
     <!-- Translators: Label for button1 text default; retained for translation compatibility but not currently referenced by app code. -->
     <string name="discord_button1_text_default">Listen on YouTube Music</string>
     <!-- Translators: Label for button2 text default; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="discord_button2_text_default">Visit Metrolist</string>
+    <string name="discord_button2_text_default">Visit Rhythmy</string>
     <!-- Translators: Progress or status message for authorizing in the Discord integration. -->
     <string name="discord_status_authorizing">Authorizing…</string>
     <!-- Translators: Label for not initialized in the Discord integration. -->
@@ -823,7 +825,7 @@
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Authorization denied by Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
-    <string name="discord_error_connection_failed">Could not connect to Discord. Metrolist will retry automatically.</string>
+    <string name="discord_error_connection_failed">Could not connect to Discord. Rhythmy will retry automatically.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
@@ -908,9 +910,9 @@
     <!-- Translators: Heading for updates in the settings. -->
     <string name="settings_updates_title">Updates</string>
     <!-- Translators: Supporting text beneath the available option in the settings. -->
-    <string name="settings_updates_available_description">A new Metrolist update is available</string>
+    <string name="settings_updates_available_description">A new Rhythmy update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About Rhythmy</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
@@ -1066,7 +1068,7 @@
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="app_font_picker_desc">Select a TTF or OTF file. Metrolist copies it to private app storage.</string>
+    <string name="app_font_picker_desc">Select a TTF or OTF file. Rhythmy copies it to private app storage.</string>
     <!-- Translators: Font option that uses the Android system font. -->
     <string name="app_font_system">System default</string>
 
@@ -1395,7 +1397,7 @@
     <!-- Translators: Imperative action label for sign in again in the Spotify playlist import. -->
     <string name="spotify_sign_in_again">Sign in again</string>
     <!-- Translators: Imperative action label for choose playlists supporting in the Spotify playlist import. -->
-    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Rhythmy.</string>
     <!-- Translators: Pluralized count or status for selected playlist count in the Spotify playlist import. %1$d is the playlist count. -->
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selected</item>
@@ -1452,7 +1454,7 @@
     <!-- Translators: Supporting text beneath the restore export option in the Backup & Restore. -->
     <string name="backup_restore_export_desc">Export settings, library database, playlists, likes, and history to a zip file</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
-    <string name="backup_restore_import_desc">Restore a Metrolist backup. The app will restart after a successful restore.</string>
+    <string name="backup_restore_import_desc">Restore a Rhythmy backup. The app will restart after a successful restore.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
     <string name="backup_restore_busy">Working…</string>
     <string name="automatic_backup">Automatic backup</string>
@@ -1461,7 +1463,7 @@
     <string name="automatic_backup_daily">Daily</string>
     <string name="automatic_backup_weekly">Weekly</string>
     <string name="automatic_backup_monthly">Monthly</string>
-    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
+    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Rhythmy is open.</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
     <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
@@ -1486,7 +1488,7 @@
     <!-- Translators: Dialog or notice body text for sensitive in the Backup & Restore. -->
     <string name="backup_sensitive_message">Backups contain your API keys, account credentials, authentication cookies, session tokens, and other sensitive information. Anyone with this file can access your accounts. Store it securely. Never share it.</string>
     <!-- Translators: Progress or status message for in progress in the Backup & Restore. -->
-    <string name="restore_in_progress">Restoring your backup…\nMetrolist will restart automatically.</string>
+    <string name="restore_in_progress">Restoring your backup…\nRhythmy will restart automatically.</string>
     <!-- Translators: Section heading for scrobbling account and behavior settings. -->
     <!-- Translators: Option or section label for not connected; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for signed in as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
@@ -1576,7 +1578,7 @@
     <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
     <string name="scrobble_create_account">Create account</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
-    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Metrolist and try again.</string>
+    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Rhythmy and try again.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
     <string name="restore_failed_detail">Could not restore the backup while %1$s.\n\nReason: %2$s</string>
     <!-- Translators: Error message about unknown in the Backup & Restore. -->
@@ -1796,11 +1798,11 @@
     <!-- Translators: Progress or status message for checking in the update settings. -->
     <string name="updates_checking">Checking for updates…</string>
     <!-- Translators: Option or section label for no updates in the update settings. -->
-    <string name="updates_no_updates">Metrolist is up to date</string>
+    <string name="updates_no_updates">Rhythmy is up to date</string>
     <!-- Translators: Error message about updates in the update settings. -->
     <string name="updates_error">Couldn\u0027t check for updates</string>
     <!-- Translators: Option or section label for current in the update settings. %1$s is the installed app version. -->
-    <string name="updates_status_current">Updated to Metrolist %1$s</string>
+    <string name="updates_status_current">Updated to Rhythmy %1$s</string>
     <!-- Translators: Option or section label for auto check in the update settings. -->
     <string name="updates_auto_check">Automatically check for updates</string>
     <!-- Translators: Imperative action label for notifications in the update settings. -->
@@ -1823,11 +1825,11 @@
     <string name="updates_pending_title">Pending update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
-    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Rhythmy will close briefly while Android applies the update.</string>
     <string name="updates_install_prompt_notification_title">Update ready to install</string>
     <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
     <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
-    <string name="updates_install_failed_notification_title">Metrolist update failed</string>
+    <string name="updates_install_failed_notification_title">Rhythmy update failed</string>
     <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
     <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
     <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
@@ -1836,7 +1838,7 @@
     <string name="updates_install_status_storage">Not enough storage space to install the update.</string>
     <!-- Translators: Progress or status message for download progress in the update settings. %1$d is the percentage; %2$s is the percent symbol. -->
     <!-- Translators: Option or section label for version in the update settings. -->
-    <string name="updates_version">Metrolist version</string>
+    <string name="updates_version">Rhythmy version</string>
     <!-- Translators: Imperative action label for size in the update settings. -->
     <string name="updates_size">Update size</string>
     <!-- Translators: Option or section label for date in the update settings. -->
@@ -1852,7 +1854,7 @@
     <!-- Translators: Button that installs a downloaded update without checking its checksum or signature first. -->
     <string name="updates_force_install">Install anyway</string>
     <!-- Translators: Heading for available in the update settings. %1$s is the available app version. -->
-    <string name="updates_available_title">Metrolist %1$s is available</string>
+    <string name="updates_available_title">Rhythmy %1$s is available</string>
     <!-- Translators: Dialog or notice body text for available in the update settings. -->
     <string name="updates_available_message">Tap Update to download the update and continue to Android\u0027s installer.</string>
     <!-- Translators: Option or section label for changelog preview in the update settings. -->
@@ -1864,13 +1866,13 @@
     <!-- Translators: Imperative action label for updates in the update settings. -->
     <string name="updates_action">Update</string>
     <!-- Translators: Heading for notification in the update settings. %1$s is the downloaded app version. -->
-    <string name="updates_notification_title">Metrolist %1$s is ready</string>
+    <string name="updates_notification_title">Rhythmy %1$s is ready</string>
     <!-- Translators: Option or section label for notification text in the update settings. -->
     <string name="updates_notification_text">Tap to download and install the update</string>
     <!-- Translators: Option or section label for channel name in the update settings. -->
     <string name="updates_channel_name">App updates</string>
     <!-- Translators: Supporting text beneath the channel option in the update settings. -->
-    <string name="updates_channel_description">Notifications about new Metrolist versions</string>
+    <string name="updates_channel_description">Notifications about new Rhythmy versions</string>
     <!-- Translators: Error message about download in the update settings. -->
     <string name="updates_download_failed">The update could not be downloaded.</string>
     <!-- Translators: Error message about digest in the update settings. -->
@@ -1880,7 +1882,7 @@
     <!-- Translators: Error message about release unavailable in the update settings. -->
     <string name="updates_release_unavailable">This release does not include a compatible APK.</string>
     <!-- Translators: Heading for release notes in the update settings. %1$s is the app version. -->
-    <string name="updates_release_notes_title">What\u0027s new in Metrolist %1$s</string>
+    <string name="updates_release_notes_title">What\u0027s new in Rhythmy %1$s</string>
 
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <!-- Translators: Heading for device connect in the Device Connect. -->
@@ -1954,7 +1956,7 @@
 
     <!-- Side Menu -->
     <!-- Translators: Label for welcome; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="side_menu_welcome">Welcome to Metrolist</string>
+    <string name="side_menu_welcome">Welcome to Rhythmy</string>
     <!-- Translators: Imperative action label for sign in prompt; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view token; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for view token; retained for translation compatibility but not currently referenced by app code. -->
@@ -3262,7 +3264,7 @@
     <!-- Translators: Label for not playing in the multiple app screens. -->
     <string name="not_playing">No song playing</string>
     <!-- Translators: Label for tap to play in the Android home-screen widget. -->
-    <string name="tap_to_play">Tap to open Metrolist</string>
+    <string name="tap_to_play">Tap to open Rhythmy</string>
     <!-- Translators: Supporting text beneath the widget option in the Android home-screen widget. -->
     <string name="widget_description">Music player widget with playback controls</string>
     <!-- Translators: Supporting text beneath the turntable widget option in the Android home-screen widget. -->
@@ -3415,7 +3417,7 @@
     <!-- Translators: Heading for share in the crash reporting. -->
     <string name="crash_share_title" translatable="false">Share crash report</string>
     <!-- Translators: Label for report subject in the crash reporting. -->
-    <string name="crash_report_subject" translatable="false">Metrolist crash report</string>
+    <string name="crash_report_subject" translatable="false">Rhythmy crash report</string>
     <!-- Translators: Label for no log in the crash reporting. -->
     <string name="crash_no_log" translatable="false">No crash log available</string>
 
@@ -3490,9 +3492,9 @@
     <!-- Translators: Heading for migration complete in the onboarding. -->
     <string name="onboarding_migration_complete_title">Your account was migrated</string>
     <!-- Translators: Supporting text beneath the migration complete option in the onboarding. -->
-    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of Metrolist.</string>
+    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of Rhythmy.</string>
     <!-- Translators: Heading for crash reports in the onboarding. -->
-    <string name="onboarding_crash_reports_title">Help improve Metrolist</string>
+    <string name="onboarding_crash_reports_title">Help improve Rhythmy</string>
     <!-- Translators: Supporting text beneath the crash reports option in the onboarding. -->
     <string name="onboarding_crash_reports_description">Share optional diagnostics through Sentry to help us find and fix problems. You can change this anytime in Settings.</string>
     <!-- Translators: Heading for notifications in the onboarding. -->
@@ -3529,7 +3531,7 @@
     <!-- Translators: Imperative action label for restore backup in the onboarding. -->
     <string name="onboarding_restore_backup">Restore from backup</string>
     <!-- Translators: Input hint for onboarding settings in the onboarding. -->
-    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize Metrolist.</string>
+    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize Rhythmy.</string>
     <!-- Translators: Confirmation message about no saved accounts in the onboarding. -->
     <string name="onboarding_no_saved_accounts">No linked accounts were found.</string>
     <!-- Translators: Label for google in the onboarding. -->
@@ -3603,7 +3605,7 @@
     <!-- Translators: Label for user icon in the account menu. -->
     <string name="account_user_icon">User</string>
     <!-- Translators: Heading for menu in the account menu. %1$s is the app version. -->
-    <string name="account_menu_title" translatable="false">Metrolist-KMP (%1$s)</string>
+    <string name="account_menu_title" translatable="false">Rhythmy (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
@@ -3612,8 +3614,8 @@
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
-    <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_keyring_required">Rhythmy needs access to your system keyring to restore your account. Unlock the keyring. Rhythmy will retry automatically.</string>
+    <string name="account_linux_keyring_required">Rhythmy needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Rhythmy will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -3648,7 +3650,7 @@
     <!-- Translators: Message explaining WebView not writable in the Spotify playlist import. -->
     <string name="spotify_webview_not_writable">Spotify sign-in cannot start because its WebView profile is not writable.</string>
     <!-- Translators: Error message shown when the Windows embedded browser (Microsoft Edge WebView2) cannot start. Keep the product name "Microsoft Edge WebView2 Runtime" untranslated. -->
-    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Metrolist.</string>
+    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Rhythmy.</string>
     <!-- Translators: Error message about session read in the Spotify playlist import. -->
     <string name="spotify_session_read_failed">Could not read the Spotify session.</string>
     <!-- Translators: Imperative action label for session sign in in the Spotify playlist import. -->
@@ -3908,7 +3910,7 @@
     <!-- Translators: Progress or status message for report issue in the desktop application menu. -->
     <string name="menu_report_issue">Report an issue…</string>
     <!-- Translators: Label for about metrolist in the desktop application menu. -->
-    <string name="menu_about_metrolist">About Metrolist</string>
+    <string name="menu_about_metrolist">About Rhythmy</string>
     <!-- Translators: Label for song in the desktop application menu. -->
     <string name="menu_song">Song</string>
     <!-- Translators: Imperative action label for stop in the desktop application menu. -->
@@ -4093,7 +4095,7 @@
     <!-- Translators: Imperative action label for backup in the Backup & Restore. -->
     <string name="restore_backup">Restore backup</string>
     <!-- Translators: Supporting text beneath the backup option in the Backup & Restore. -->
-    <string name="restore_backup_desc">Import an Android or desktop Metrolist backup and restart</string>
+    <string name="restore_backup_desc">Import an Android or desktop Rhythmy backup and restart</string>
     <!-- Translators: Imperative action label for from spotify; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the from spotify option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sensitive backup in the Backup & Restore. -->
@@ -4103,7 +4105,7 @@
     <!-- Translators: Imperative action label for restore in the Library and Backup & Restore. -->
     <string name="restore">Restore</string>
     <!-- Translators: Message explaining restoring backup in the Backup & Restore. -->
-    <string name="restoring_backup">Restoring your backup…\nMetrolist will restart automatically.</string>
+    <string name="restoring_backup">Restoring your backup…\nRhythmy will restart automatically.</string>
 
     <!-- Desktop: history -->
     <!-- Translators: Imperative action label for cannot undone; retained for translation compatibility but not currently referenced by app code. -->
@@ -4148,7 +4150,7 @@
     <!-- Translators: Imperative action label for from backup in the Backup & Restore. -->
     <string name="restore_from_backup">Restore from backup</string>
     <!-- Translators: Heading for backup picker in the onboarding. -->
-    <string name="onboarding_backup_picker_title">Restore Metrolist backup</string>
+    <string name="onboarding_backup_picker_title">Restore Rhythmy backup</string>
     <!-- Translators: Error message about backup picker in the onboarding. %1$s is the error details. -->
     <string name="onboarding_backup_picker_error">Could not open the backup picker: %1$s</string>
     <!-- Translators: Error message about backup restart in the onboarding. %1$s is the error details. -->
@@ -4401,9 +4403,9 @@
     <!-- Translators: Label for app data in the Backup & Restore. -->
     <string name="app_data">App data</string>
     <!-- Translators: Heading for picker in the Backup & Restore. -->
-    <string name="backup_picker_title">Restore Metrolist backup</string>
+    <string name="backup_picker_title">Restore Rhythmy backup</string>
     <!-- Translators: Heading for create backup dialog in the Backup & Restore. -->
-    <string name="create_backup_dialog_title">Create Metrolist backup</string>
+    <string name="create_backup_dialog_title">Create Rhythmy backup</string>
     <!-- Translators: Label for created in the Backup & Restore. -->
     <string name="backup_created">Backup created</string>
     <!-- Translators: Error message about backup in the Backup & Restore. %1$s is the error details. -->
@@ -4411,7 +4413,7 @@
     <!-- Translators: Error message about could not open file picker in the Backup & Restore. %1$s is the error details. -->
     <string name="could_not_open_file_picker">Could not open file picker: %1$s</string>
     <!-- Translators: Message explaining replaces data in the Backup & Restore. -->
-    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. Metrolist will restart automatically.</string>
+    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. Rhythmy will restart automatically.</string>
     <!-- Translators: Imperative action label for sign in before spotify import; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about unknown; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for filename in the Backup & Restore. -->
@@ -4659,10 +4661,10 @@
     <!-- Translators: Imperative action label for show window in the desktop system tray. -->
     <string name="tray_show_window">Show window</string>
     <string name="desktop_minimize_to_tray">Minimize to tray</string>
-    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize Metrolist to the tray instead</string>
+    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize Rhythmy to the tray instead</string>
     <string name="desktop_tray_toggle_on_click">Hide or show on tray click</string>
-    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Metrolist window</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Rhythmy window</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Rhythmy window</string>
     <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
     <string name="desktop_show_taskbar_progress_desc">Display the current track progress on the taskbar icon</string>
     <!-- Translators: Imperative action label for show miniplayer in the desktop system tray. -->
@@ -4672,12 +4674,12 @@
     <!-- Translators: Label for tray settings in the desktop system tray. -->
     <string name="tray_settings">Settings</string>
     <!-- Translators: Label for quit metrolist in the desktop system tray. -->
-    <string name="tray_quit_metrolist">Quit Metrolist</string>
+    <string name="tray_quit_metrolist">Quit Rhythmy</string>
 
     <!-- Desktop: Discord login -->
     <!-- Translators: Imperative action label for sign in discord in the sign-in flow. -->
     <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to Metrolist when you are done.</string>
+    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to Rhythmy when you are done.</string>
     <string name="discord_open_browser_again">Open again</string>
     <string name="discord_browser_open_failed">The browser could not be opened. Try opening it again.</string>
     <!-- Translators: Error message about sign in unavailable in the Discord integration. -->
@@ -5005,7 +5007,7 @@
     <!-- Translators: Label for source YouTube music; retained for translation compatibility but not currently referenced by app code. -->
     <string name="import_source_youtube_music">YouTube Music</string>
     <!-- Translators: Heading for startup error; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="startup_error_title">Metrolist startup error</string>
+    <string name="startup_error_title">Rhythmy startup error</string>
     <!-- Translators: Error message about startup error; retained for translation compatibility but not currently referenced by app code. %1$s is the temporary-storage location; %2$s is the initialization error details. -->
 
     <!-- Player control button labels -->
@@ -5155,7 +5157,7 @@
     <string name="no_device_connected">No device connected</string>
     <string name="no_other_devices_nearby">No other devices nearby</string>
     <string name="no_device_found">No device found</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Rhythmy device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_cast_button">Cast button</string>
@@ -5195,7 +5197,7 @@
     <!-- Translators: Imperative action label for try again in the music recognition. -->
     <string name="try_again">Try again</string>
     <!-- Translators: Imperative action label for play on app in the music recognition. -->
-    <string name="play_on_app">Play in Metrolist</string>
+    <string name="play_on_app">Play in Rhythmy</string>
     <!-- Translators: Imperative action label for re-listen in the music recognition. -->
     <string name="re_listen">Re-listen</string>
 
@@ -5278,7 +5280,7 @@
     <string name="import_error_playlist_tracks_unavailable">Could not load the playlist's tracks from %1$s. Export the playlist and paste the track list.</string>
     <string name="import_error_album_tracks_unavailable">Could not load the album's tracks from %1$s. Export the album and paste the track list.</string>
 <string name="audio_boost">Preamp</string>
-<string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of MetroEQ.</string>
+<string name="equalizer_usage_warning">The Rhythmy team assumes no responsibility for your use of MetroEQ.</string>
 <string name="playlist_cover_updated">Playlist cover updated</string>
 <string name="playlist_cover_removed">Custom cover removed</string>
 <string name="login">Login</string>
@@ -5365,7 +5367,7 @@
     <string name="onboarding_continue_without_migration">Continue with an empty library</string>
     <string name="onboarding_migration_recovery_description">You can try again or continue with an empty library. A recovery copy of your original database will stay on this device. You can restore a backup after setup.</string>
     <string name="onboarding_migration_failed">Could not prepare your library. Your original data has been preserved.</string>
-    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of Rhythmy.</string>
     <string name="onboarding_notifications_denied">Notifications are disabled. You can enable them later in Android app settings, or choose No to continue.</string>
     <string name="mini_player_video_prerequisite">Enable Play music videos in Playback settings first</string>
     <string name="download_folder_access_failed">Access to this folder could not be saved. Choose a folder with read and write access.</string>
@@ -5391,11 +5393,11 @@
     <string name="updates_notification_settings">Android notification settings</string>
     <string name="widget_recognizer_open_result">Open identified song</string>
     <string name="statistics_load_failed">Could not refresh statistics. Try again.</string>
-    <string name="desktop_platform_unsupported">This operating system is not supported by Metrolist. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
+    <string name="desktop_platform_unsupported">This operating system is not supported by Rhythmy. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">Rhythmy does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
     <string name="learn_more">Learn more</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
-    <string name="desktop_display_unavailable">Metrolist could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
+    <string name="desktop_display_unavailable">Rhythmy could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
     <string name="webkit_install_hint">Embedded sign-in requires WebKitGTK 4.1 (%1$s). Install it using your system package manager.</string>
     <string name="webkit_install_command">Install it with:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage builds also use the system WebKitGTK libraries for sign-in.</string>
@@ -5408,7 +5410,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Vol: %2$s</string>
-    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows Metrolist to access.</string>
+    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows Rhythmy to access.</string>
     <string name="window_maximize">Maximize</string>
     <string name="window_restore">Restore window</string>
     <string name="equalizer_stream_unavailable">Equalizer and preamp are unavailable for this stream. Changes apply when a supported track plays.</string>
@@ -5424,7 +5426,7 @@
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
+    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Rhythmy before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
     <string name="discord_presence_status_warning">When enabled, rich presence sends Online status to Discord. It may override Invisible or Do Not Disturb, including when playback stops.</string>
     <string name="discord_refresh_queued">Presence refresh queued.</string>
@@ -5459,8 +5461,8 @@
     <string name="theme_color_rose">Rose</string>
     <string name="theme_color_red">Red</string>
     <string name="theme_color_gold">Gold</string>
-    <string name="backup_unsupported_format">This backup format is not supported by this version of Metrolist.</string>
-    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of Metrolist.</string>
+    <string name="backup_unsupported_format">This backup format is not supported by this version of Rhythmy.</string>
+    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of Rhythmy.</string>
     <string name="backup_too_large">The backup exceeds a supported size or entry limit.</string>
     <string name="backup_invalid_data">The backup could not be read or validated. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Could not clear account search history. Please try again when connected.</string>
@@ -5471,8 +5473,8 @@
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart app</string>
-    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Metrolist again.</string>
-    <string name="crash_imminent_title" translatable="false">Metrolist is about to crash</string>
+    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Rhythmy again.</string>
+    <string name="crash_imminent_title" translatable="false">Rhythmy is about to crash</string>
     <string name="crash_imminent_message" translatable="false">What would you like to do?</string>
     <string name="crash_let_it_crash" translatable="false">Let it crash</string>
     <string name="chip_content_description">%1$s, chip</string>
@@ -5566,7 +5568,7 @@
     <string name="crash_retry" translatable="false">Retry</string>
     <string name="crash_updates_action" translatable="false">Update</string>
     <string name="crash_updates_prompt_title" translatable="false">A newer build is available</string>
-    <string name="crash_updates_prompt_text" translatable="false">Metrolist %1$s may already fix this crash. Install it now?</string>
+    <string name="crash_updates_prompt_text" translatable="false">Rhythmy %1$s may already fix this crash. Install it now?</string>
     <string name="crash_updates_prompt_later" translatable="false">Not now</string>
     <string name="crash_updates_changelog" translatable="false">Changelog</string>
     <string name="crash_updates_check" translatable="false">Check for updates</string>
@@ -5577,7 +5579,7 @@
     <string name="crash_updates_error" translatable="false">Couldn\u0027t check for updates</string>
     <string name="crash_updates_install" translatable="false">Install</string>
     <string name="crash_updates_install_failed_title" translatable="false">Couldn\u0027t install the update</string>
-    <string name="crash_updates_install_failed_notification_title" translatable="false">Metrolist update failed</string>
+    <string name="crash_updates_install_failed_notification_title" translatable="false">Rhythmy update failed</string>
     <string name="crash_updates_install_failed_notification_text" translatable="false">Tap to view update details and try again</string>
     <string name="crash_updates_install_prompt_notification_title" translatable="false">Update ready to install</string>
     <string name="crash_updates_install_prompt_notification_text" translatable="false">Tap to confirm the Android update prompt</string>
@@ -5588,16 +5590,16 @@
     <string name="crash_updates_install_status_storage" translatable="false">Not enough storage space to install the update.</string>
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
-    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Rhythmy will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>
     <string name="crash_updates_last_check" translatable="false">Last successful update check</string>
-    <string name="crash_updates_no_updates" translatable="false">Metrolist is up to date</string>
+    <string name="crash_updates_no_updates" translatable="false">Rhythmy is up to date</string>
     <string name="crash_updates_pending_title" translatable="false">Pending update</string>
     <string name="crash_updates_release_unavailable" translatable="false">This release does not include a compatible APK.</string>
     <string name="crash_updates_retry" translatable="false">Try again</string>
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
-    <string name="crash_updates_version" translatable="false">Metrolist version</string>
+    <string name="crash_updates_version" translatable="false">Rhythmy version</string>
     <string name="crash_upload" translatable="false">Upload</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
@@ -5632,8 +5634,8 @@
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
-    <string name="settings_about_overview">Contributors, community links and licenses</string>
-    <string name="settings_supported_links_overview">Choose which YouTube links open in Metrolist</string>
+    <string name="settings_about_overview">Creator, social links and license</string>
+    <string name="settings_supported_links_overview">Choose which YouTube links open in Rhythmy</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>
     <string name="settings_artwork_overview">Animated covers, artwork sources and video quality</string>
@@ -5649,7 +5651,7 @@
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
     <string name="settings_release_overview">Release notes and installation options</string>
-    <string name="settings_notification_access_summary">Choose which notifications Android allows for Metrolist</string>
+    <string name="settings_notification_access_summary">Choose which notifications Android allows for Rhythmy</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
     <string name="settings_content_language_summary">Language used for YouTube Music search and recommendations</string>
     <string name="settings_content_country_summary">Region used for YouTube Music charts and recommendations</string>
@@ -5670,7 +5672,7 @@
     <string name="settings_canvas_playback_summary">Play short clips or the full music video behind the player</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
-    <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
+    <string name="settings_stop_on_close_summary">Stop playback when Rhythmy is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
     <string name="settings_screen_awake_summary">Choose whether the player or lyrics keep the display awake</string>
     <string name="settings_translation_mode_summary">Translate words or transcribe pronunciation into the target script</string>
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
@@ -5689,7 +5691,7 @@
     <string name="settings_reset_download_folder_summary">Use the default folder for downloaded songs</string>
     <string name="settings_diagnostic_logs_summary">Read and copy the app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saved log files in your file manager</string>
-    <string name="settings_check_releases_summary">Check GitHub for a newer Metrolist release</string>
+    <string name="settings_check_releases_summary">Check GitHub for a newer Rhythmy release</string>
     <string name="settings_share_apk_summary">Share the installed app package as a file</string>
     <string name="settings_system_font_summary">Use the font supplied by your operating system</string>
     <string name="settings_thumbnail_shape_summary">Choose the shape of artwork in the expanded player</string>
@@ -5718,7 +5720,7 @@
     <string name="ai_setup_description">Create an OpenRouter account, sign in and choose a free model.</string>
     <string name="ai_setup_step">Step %1$d of %2$d</string>
     <string name="ai_setup_account">Create an OpenRouter account</string>
-    <string name="ai_setup_account_description">OpenRouter connects Metrolist to AI models that translate lyrics.</string>
+    <string name="ai_setup_account_description">OpenRouter connects Rhythmy to AI models that translate lyrics.</string>
     <string name="ai_setup_limits">Free models allow up to %1$d requests per minute and %2$d per day, or %4$d per day after purchasing at least %3$d credits.</string>
     <string name="ai_setup_create_account">Create account</string>
     <string name="ai_setup_view_limits">Check current limits</string>
@@ -5759,7 +5761,7 @@
     <string name="discord_example_song_title" translatable="false">Never Gonna Give You Up</string>
     <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
     <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Rhythmy Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
@@ -5801,8 +5803,8 @@
     <string name="car_lights_enable">Enable car lights</string>
     <string name="car_lights_enable_description">Send theme colors to your car lights over Bluetooth</string>
     <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Metrolist is running</string>
-    <string name="car_lights_auto_connect_description_legacy">Connect while Metrolist is open or playing. Android 10 and 11 restrict background scans.</string>
+    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Rhythmy is running</string>
+    <string name="car_lights_auto_connect_description_legacy">Connect while Rhythmy is open or playing. Android 10 and 11 restrict background scans.</string>
     <string name="car_lights_zone_all">Light color</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connected</string>
@@ -5838,7 +5840,7 @@
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_report" translatable="false">Rhythmy: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>
     <string name="diagnostics_logged_out" translatable="false">Logged out</string>
     <string name="diagnostics_signed_in" translatable="false">signed in</string>
@@ -5850,5 +5852,191 @@
     <string name="diagnostics_override" translatable="false">%1$s override</string>
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
-    <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Rhythmy uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="rhythm_color_scheme_default_title">Rhythm Default</string>
+    <string name="rhythm_color_scheme_default_desc">Material 3 baseline purple with rosy pink accents</string>
+    <string name="rhythm_color_scheme_warm_title">Warm Sunset</string>
+    <string name="rhythm_color_scheme_warm_desc">Cozy orange and red tones for a warm atmosphere</string>
+    <string name="rhythm_color_scheme_cool_title">Cool Ocean</string>
+    <string name="rhythm_color_scheme_cool_desc">Refreshing blue and teal tones for a calming vibe</string>
+    <string name="rhythm_color_scheme_forest_title">Forest Green</string>
+    <string name="rhythm_color_scheme_forest_desc">Natural green tones inspired by nature</string>
+    <string name="rhythm_color_scheme_rose_title">Rose Pink</string>
+    <string name="rhythm_color_scheme_rose_desc">Elegant pink and magenta tones</string>
+    <string name="rhythm_color_scheme_monochrome_title">Monochrome</string>
+    <string name="rhythm_color_scheme_monochrome_desc">Minimalist grayscale for a clean, modern look</string>
+    <string name="rhythm_color_scheme_lavender_title">Lavender</string>
+    <string name="rhythm_color_scheme_lavender_desc">Calming purple and lavender tones for relaxation</string>
+    <string name="rhythm_color_scheme_ocean_title">Deep Ocean</string>
+    <string name="rhythm_color_scheme_ocean_desc">Deep blues and aquamarines for oceanic serenity</string>
+    <string name="rhythm_color_scheme_aurora_title">Northern Lights</string>
+    <string name="rhythm_color_scheme_aurora_desc">Vibrant greens and blues inspired by the aurora borealis</string>
+    <string name="rhythm_color_scheme_amber_title">Golden Amber</string>
+    <string name="rhythm_color_scheme_amber_desc">Rich amber and gold tones for a luxurious feel</string>
+    <string name="rhythm_color_scheme_crimson_title">Deep Crimson</string>
+    <string name="rhythm_color_scheme_crimson_desc">Bold burgundy and crimson shades for drama</string>
+    <string name="rhythm_color_scheme_emerald_title">Emerald Dream</string>
+    <string name="rhythm_color_scheme_emerald_desc">Fresh emerald greens with natural forest hues</string>
+    <string name="rhythm_color_scheme_mint_title">Mint</string>
+    <string name="rhythm_color_scheme_mint_desc">Fresh and clean cyan and mint green tones</string>
+    <string name="rhythm_shape_cat_basic">Basic shapes</string>
+    <string name="rhythm_shape_cat_organic">Organic &amp; nature</string>
+    <string name="rhythm_shape_cat_playful">Playful &amp; expressive</string>
+    <string name="rhythm_shape_cat_cookie">Cookie shapes</string>
+    <string name="rhythm_shape_cat_whimsical">Whimsical &amp; fun</string>
+    <string name="rhythm_shape_cat_special">Special shapes</string>
+    <string name="rhythm_shape_cat_pixel">Pixel art</string>
+    <string name="rhythm_shape_target_album_art_title">Album artwork</string>
+    <string name="rhythm_shape_target_album_art_desc">Shape for album cards and covers</string>
+    <string name="rhythm_shape_target_player_art_title">Player artwork</string>
+    <string name="rhythm_shape_target_player_art_desc">Shape for full player album art</string>
+    <string name="rhythm_shape_target_song_art_title">Song thumbnails</string>
+    <string name="rhythm_shape_target_song_art_desc">Shape for song row artwork</string>
+    <string name="rhythm_shape_target_playlist_art_title">Playlist artwork</string>
+    <string name="rhythm_shape_target_playlist_art_desc">Shape for playlist cards and covers</string>
+    <string name="rhythm_shape_target_artist_art_title">Artist artwork</string>
+    <string name="rhythm_shape_target_artist_art_desc">Shape for artist avatars and cards</string>
+    <string name="rhythm_shape_target_player_controls_title">Player controls</string>
+    <string name="rhythm_shape_target_player_controls_desc">Shape for primary playback controls</string>
+    <string name="rhythm_shape_target_mini_player_title">Mini-player artwork</string>
+    <string name="rhythm_shape_target_mini_player_desc">Shape for mini-player cover art</string>
+    <string name="rhythm_shape_preset_default_title">Default</string>
+    <string name="rhythm_shape_preset_default_desc">Gentle expressive shapes</string>
+    <string name="rhythm_shape_preset_friendly_title">Friendly</string>
+    <string name="rhythm_shape_preset_friendly_desc">Warm and approachable shapes</string>
+    <string name="rhythm_shape_preset_modern_title">Modern</string>
+    <string name="rhythm_shape_preset_modern_desc">Contemporary expressive design</string>
+    <string name="rhythm_shape_preset_playful_title">Playful</string>
+    <string name="rhythm_shape_preset_playful_desc">Fun and expressive shapes</string>
+    <string name="rhythm_shape_preset_organic_title">Organic</string>
+    <string name="rhythm_shape_preset_organic_desc">Nature-inspired shapes</string>
+    <string name="rhythm_shape_preset_geometric_title">Geometric</string>
+    <string name="rhythm_shape_preset_geometric_desc">Clean geometric shapes</string>
+    <string name="rhythm_shape_preset_retro_title">Retro</string>
+    <string name="rhythm_shape_preset_retro_desc">Pixelated nostalgic shapes</string>
+    <string name="rhythm_shape_preset_custom_title">Custom</string>
+    <string name="rhythm_shape_preset_custom_desc">Personalized shape selection</string>
+    <string name="rhythm_shape_circle">Circle</string>
+    <string name="rhythm_shape_square">Square</string>
+    <string name="rhythm_shape_oval">Oval</string>
+    <string name="rhythm_shape_pill">Pill</string>
+    <string name="rhythm_shape_diamond">Diamond</string>
+    <string name="rhythm_shape_triangle">Triangle</string>
+    <string name="rhythm_shape_pentagon">Pentagon</string>
+    <string name="rhythm_shape_flower">Flower</string>
+    <string name="rhythm_shape_clover_4_leaf">4-leaf clover</string>
+    <string name="rhythm_shape_clover_8_leaf">8-leaf clover</string>
+    <string name="rhythm_shape_heart">Heart</string>
+    <string name="rhythm_shape_boom">Boom</string>
+    <string name="rhythm_shape_soft_boom">Soft boom</string>
+    <string name="rhythm_shape_burst">Burst</string>
+    <string name="rhythm_shape_soft_burst">Soft burst</string>
+    <string name="rhythm_shape_sunny">Sunny</string>
+    <string name="rhythm_shape_very_sunny">Very sunny</string>
+    <string name="rhythm_shape_cookie_4">Cookie 4</string>
+    <string name="rhythm_shape_cookie_6">Cookie 6</string>
+    <string name="rhythm_shape_cookie_7">Cookie 7</string>
+    <string name="rhythm_shape_cookie_9">Cookie 9</string>
+    <string name="rhythm_shape_cookie_12">Cookie 12</string>
+    <string name="rhythm_shape_ghostish">Ghostish</string>
+    <string name="rhythm_shape_puffy">Puffy</string>
+    <string name="rhythm_shape_puffy_diamond">Puffy diamond</string>
+    <string name="rhythm_shape_bun">Bun</string>
+    <string name="rhythm_shape_fan">Fan</string>
+    <string name="rhythm_shape_arrow">Arrow</string>
+    <string name="rhythm_shape_arch">Arch</string>
+    <string name="rhythm_shape_clam_shell">Clam shell</string>
+    <string name="rhythm_shape_gem">Gem</string>
+    <string name="rhythm_shape_semi_circle">Semi circle</string>
+    <string name="rhythm_shape_slanted">Slanted</string>
+    <string name="rhythm_shape_pixel_circle">Pixel circle</string>
+    <string name="rhythm_shape_pixel_triangle">Pixel triangle</string>
+    <string name="rhythm_scrollbar_indicator">Scroll indicator</string>
+    <string name="rhythm_scope_local">Local</string>
+    <string name="rhythm_scope_streaming">Streaming</string>
+    <string name="rhythm_scope_both">Both</string>
+    <string name="rhythm_greeting_morning">Good morning</string>
+    <string name="rhythm_greeting_afternoon">Good afternoon</string>
+    <string name="rhythm_greeting_evening">Good evening</string>
+    <string name="rhythm_greeting_night">Good night</string>
+    <string name="rhythm_home_discover">Discover</string>
+    <string name="rhythm_settings_section_title">Rhythm customization</string>
+    <string name="rhythm_settings_search_hint">Search settings…</string>
+    <string name="rhythm_settings_no_search_results">No matching settings found</string>
+    <string name="rhythm_settings_theme_home_title">Theme &amp; Home</string>
+    <string name="rhythm_settings_theme_home_desc">Preset palettes, intensity, typography, nav bar &amp; Discover layout</string>
+    <string name="rhythm_settings_shapes_title">Expressive shapes</string>
+    <string name="rhythm_settings_shapes_desc">35 organic polygons for artwork &amp; controls</string>
+    <string name="rhythm_settings_player_style_title">Player &amp; Mini-player look</string>
+    <string name="rhythm_settings_player_style_desc">Expressive/Material styles, backdrops, AGSL shader &amp; progress bar</string>
+    <string name="rhythm_theme_section">Color theme</string>
+    <string name="rhythm_theme_presets_section">Color presets</string>
+    <string name="rhythm_theme_system_default">System &amp; artwork theme</string>
+    <string name="rhythm_theme_system_default_desc">Follow dynamic wallpaper or Rhythmy artwork colors</string>
+    <string name="rhythm_expressive_colors_title">Expressive color roles</string>
+    <string name="rhythm_expressive_colors_desc">Use high-chroma Rhythm tonal surfaces across players and cards</string>
+    <string name="rhythm_theme_intensity_title">Color intensity</string>
+    <string name="rhythm_intensity_standard">Standard</string>
+    <string name="rhythm_intensity_medium">Medium</string>
+    <string name="rhythm_intensity_vivid">Vivid</string>
+    <string name="rhythm_typography_section">Typography &amp; corners</string>
+    <string name="rhythm_geom_font_title">Rhythm Geom display font</string>
+    <string name="rhythm_geom_font_desc">Use Geom for expressive headers and titles</string>
+    <string name="rhythm_shapes_corner_title">Rhythm expressive corner tokens</string>
+    <string name="rhythm_shapes_corner_desc">Use rounded expressive radii for cards, dialogs &amp; sheets</string>
+    <string name="rhythm_navigation_section">Navigation &amp; Home</string>
+    <string name="rhythm_floating_nav_title">Floating pill navigation bar</string>
+    <string name="rhythm_floating_nav_desc">Detached floating pill bar vs docked curved-fillet bar</string>
+    <string name="rhythm_slim_nav_title">Slim navigation bar</string>
+    <string name="rhythm_slim_nav_desc">Hide labels when docked for a compact bar</string>
+    <string name="rhythm_force_bottom_nav_title">Always show bottom bar</string>
+    <string name="rhythm_force_bottom_nav_desc">Keep bottom navigation bar instead of rail on medium screens</string>
+    <string name="rhythm_home_greeting_title">Time-of-day Home greeting</string>
+    <string name="rhythm_home_greeting_desc">Show personalized morning, afternoon, evening, or night greeting</string>
+    <string name="rhythm_home_discover_title">Discover carousel</string>
+    <string name="rhythm_home_discover_desc">Show featured Quick Picks &amp; Speed Dial hero cards on Home</string>
+    <string name="rhythm_shapes_master_title">Enable expressive shapes</string>
+    <string name="rhythm_shapes_master_desc">Apply custom Material 3 polygons to artwork and controls</string>
+    <string name="rhythm_shapes_presets_title">Shape preset</string>
+    <string name="rhythm_shapes_targets_section">Per-component shapes</string>
+    <string name="rhythm_shapes_picker_title">Choose shape for %1$s</string>
+    <string name="rhythm_player_mode_section">Player &amp; Mini-player mode</string>
+    <string name="rhythm_player_style_title">Full player style</string>
+    <string name="rhythm_player_style_modern">Expressive (Rhythm)</string>
+    <string name="rhythm_player_style_vintage">Material (Clean)</string>
+    <string name="rhythm_player_style_classic">Legacy classic</string>
+    <string name="rhythm_mini_player_style_title">Mini-player style</string>
+    <string name="rhythm_mini_player_style_expressive">Expressive floating pill</string>
+    <string name="rhythm_mini_player_style_modern">Material pill</string>
+    <string name="rhythm_mini_player_style_vintage">Classic bar</string>
+    <string name="rhythm_morphing_play_title">Morphing play/pause button</string>
+    <string name="rhythm_morphing_play_desc">Morph between circle, cookie &amp; rounded square on toggle</string>
+    <string name="rhythm_backdrop_section">Ambient &amp; fluid backdrops</string>
+    <string name="rhythm_ambient_backdrop_title">Ambient artwork backdrop</string>
+    <string name="rhythm_ambient_backdrop_desc">Softly blurred moving artwork glow behind the full player</string>
+    <string name="rhythm_ambient_intensity_title">Ambient backdrop intensity</string>
+    <string name="rhythm_ambient_zoom_title">Ambient infinite zoom</string>
+    <string name="rhythm_ambient_zoom_desc">Subtle breathing motion across the blurred backdrop</string>
+    <string name="rhythm_agsl_fluid_title">AGSL fluid shader backdrop</string>
+    <string name="rhythm_agsl_fluid_desc">Real-time GPU RuntimeShader wave gradients behind the player</string>
+    <string name="rhythm_agsl_requires_api33">Requires Android 13 (API 33) or higher</string>
+    <string name="rhythm_progress_section">Seekbar &amp; progress styling</string>
+    <string name="rhythm_progress_style_title">Full player progress bar</string>
+    <string name="rhythm_progress_thumb_title">Seekbar thumb shape</string>
+    <string name="rhythm_progress_thumb_rotate_title">Spin thumb while playing</string>
+    <string name="rhythm_progress_thumb_rotate_desc">Rotate expressive seekbar thumb continuously during playback</string>
+    <string name="rhythm_mini_progress_style_title">Mini-player progress style</string>
+    <string name="rhythm_mini_cookie_art_title">Expressive mini-player artwork</string>
+    <string name="rhythm_mini_cookie_art_desc">Clip mini-player thumbnail with configured expressive shape</string>
+    <string name="rhythm_mini_shape_motion_title">Spinning mini-player shape motion</string>
+    <string name="rhythm_mini_shape_motion_desc">Gently rotate expressive artwork while playing</string>
+    <string name="rhythm_progress_normal">Standard</string>
+    <string name="rhythm_progress_wavy">Wavy</string>
+    <string name="rhythm_progress_rounded">Rounded</string>
+    <string name="rhythm_progress_thin">Slim</string>
+    <string name="rhythm_progress_thick">Bold</string>
+    <string name="rhythm_progress_gradient">Gradient</string>
+    <string name="rhythm_progress_segmented">Segmented</string>
+    <string name="rhythm_progress_dots">Dotted</string>
+    <string name="rhythm_thumb_none">Hidden</string>
 </resources>

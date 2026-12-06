@@ -187,6 +187,32 @@ import com.metrolist.shared.constants.QueuedYouTubeHistoryJsonKey
 import com.metrolist.shared.constants.RecentPlayedSearchSongsJsonKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.RhythmAgslFluidBackdropEnabledKey
+import com.metrolist.shared.constants.RhythmAmbientBackdropEnabledKey
+import com.metrolist.shared.constants.RhythmAmbientBackdropIntensityKey
+import com.metrolist.shared.constants.RhythmAmbientInfiniteZoomKey
+import com.metrolist.shared.constants.RhythmColorPresetKey
+import com.metrolist.shared.constants.RhythmExpressiveColorsKey
+import com.metrolist.shared.constants.RhythmExpressiveShapeAlbumArtKey
+import com.metrolist.shared.constants.RhythmExpressiveShapeArtistArtKey
+import com.metrolist.shared.constants.RhythmExpressiveShapeMiniPlayerKey
+import com.metrolist.shared.constants.RhythmExpressiveShapePlayerArtKey
+import com.metrolist.shared.constants.RhythmExpressiveShapePlayerControlsKey
+import com.metrolist.shared.constants.RhythmExpressiveShapePlaylistArtKey
+import com.metrolist.shared.constants.RhythmExpressiveShapePresetKey
+import com.metrolist.shared.constants.RhythmExpressiveShapeSongArtKey
+import com.metrolist.shared.constants.RhythmExpressiveShapesEnabledKey
+import com.metrolist.shared.constants.RhythmFontFamilyKey
+import com.metrolist.shared.constants.RhythmHomeShowDiscoverCarouselKey
+import com.metrolist.shared.constants.RhythmHomeShowGreetingKey
+import com.metrolist.shared.constants.RhythmMiniPlayerProgressStyleKey
+import com.metrolist.shared.constants.RhythmMorphingPlayButtonKey
+import com.metrolist.shared.constants.RhythmProgressStyleKey
+import com.metrolist.shared.constants.RhythmProgressThumbRotateKey
+import com.metrolist.shared.constants.RhythmProgressThumbStyleKey
+import com.metrolist.shared.constants.RhythmThemeIntensityKey
+import com.metrolist.shared.constants.RhythmUseGeomFontKey
+import com.metrolist.shared.constants.RhythmUseRhythmShapesKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
@@ -385,6 +411,33 @@ class Settings(
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)
     var matugenTheme by preference(MatugenThemeKey, false)
+
+    var rhythmColorPreset by preference(RhythmColorPresetKey, "")
+    var rhythmThemeIntensity by preference(RhythmThemeIntensityKey, "STANDARD")
+    var rhythmExpressiveColors by preference(RhythmExpressiveColorsKey, true)
+    var rhythmUseRhythmShapes by preference(RhythmUseRhythmShapesKey, true)
+    var rhythmUseGeomFont by preference(RhythmUseGeomFontKey, true)
+    var rhythmFontFamily by preference(RhythmFontFamilyKey, "Geom")
+    var rhythmExpressiveShapesEnabled by preference(RhythmExpressiveShapesEnabledKey, true)
+    var rhythmExpressiveShapePreset by preference(RhythmExpressiveShapePresetKey, "DEFAULT")
+    var rhythmExpressiveShapeAlbumArt by preference(RhythmExpressiveShapeAlbumArtKey, "GHOSTISH")
+    var rhythmExpressiveShapePlayerArt by preference(RhythmExpressiveShapePlayerArtKey, "BUN")
+    var rhythmExpressiveShapeSongArt by preference(RhythmExpressiveShapeSongArtKey, "CLOVER_8_LEAF")
+    var rhythmExpressiveShapePlaylistArt by preference(RhythmExpressiveShapePlaylistArtKey, "CLOVER_4_LEAF")
+    var rhythmExpressiveShapeArtistArt by preference(RhythmExpressiveShapeArtistArtKey, "PIXEL_CIRCLE")
+    var rhythmExpressiveShapePlayerControls by preference(RhythmExpressiveShapePlayerControlsKey, "SUNNY")
+    var rhythmExpressiveShapeMiniPlayer by preference(RhythmExpressiveShapeMiniPlayerKey, "COOKIE_4")
+    var rhythmAmbientBackdropEnabled by preference(RhythmAmbientBackdropEnabledKey, false)
+    var rhythmAmbientBackdropIntensity by preference(RhythmAmbientBackdropIntensityKey, 0.6f)
+    var rhythmAmbientInfiniteZoom by preference(RhythmAmbientInfiniteZoomKey, true)
+    var rhythmAgslFluidBackdropEnabled by preference(RhythmAgslFluidBackdropEnabledKey, false)
+    var rhythmProgressStyle by preference(RhythmProgressStyleKey, "WAVY")
+    var rhythmProgressThumbStyle by preference(RhythmProgressThumbStyleKey, "DEFAULT")
+    var rhythmProgressThumbRotate by preference(RhythmProgressThumbRotateKey, false)
+    var rhythmMiniPlayerProgressStyle by preference(RhythmMiniPlayerProgressStyleKey, "NORMAL")
+    var rhythmMorphingPlayButton by preference(RhythmMorphingPlayButtonKey, true)
+    var rhythmHomeShowGreeting by preference(RhythmHomeShowGreetingKey, true)
+    var rhythmHomeShowDiscoverCarousel by preference(RhythmHomeShowDiscoverCarouselKey, true)
 
     var appFont by preference(FontOption.SYSTEM)
     var androidCustomFontFile by preference(AndroidCustomFontFileKey, "")

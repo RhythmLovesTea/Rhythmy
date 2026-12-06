@@ -15,11 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
 import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
 import com.metrolist.shared.ui.menu.MediaContextMenu
 import com.metrolist.shared.ui.menu.MediaMenuModel
-import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +46,7 @@ internal fun MediaMenuBottomSheet(
     AdaptiveModalBottomSheet(
         onDismissRequest = dismiss,
         sheetState = sheetState,
-        shape = ComponentShapes.BottomSheetShape,
+        shape = RhythmExpressiveShapeTokens.BottomSheet,
     ) {
         if (!scrollContent) {
             content()

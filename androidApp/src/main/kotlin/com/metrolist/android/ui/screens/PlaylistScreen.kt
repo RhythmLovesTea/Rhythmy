@@ -86,6 +86,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmPlaylistContent
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.viewmodels.PlaylistViewModel
@@ -162,7 +163,6 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
@@ -742,7 +742,7 @@ fun PlaylistScreen(
                     ) { Text(stringResource(Res.string.retry)) }
                 }
             } else {
-                PlaylistContent(
+                RhythmPlaylistContent(
                     selectionActive = selection.active,
                     playlist = playlistInfo ?: preview,
                     loadingHeader =
@@ -761,7 +761,6 @@ fun PlaylistScreen(
                             }.orEmpty(),
                     hasMoreSongs = page?.hasMore == true,
                     hiddenSongCount = (playlistTrackCount - songs.size).coerceAtLeast(0),
-                    onEdit = null,
                     previewThumbnail = thumbnailHint ?: preview?.thumbnail,
                     paginationContent =
                         if (page?.hasMore == true) {

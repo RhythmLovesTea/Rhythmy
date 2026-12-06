@@ -10,12 +10,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.metrolist.android.LocalPlaylistAdder
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuSheetContent
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.home_load_item_failed
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import kotlinx.coroutines.CancellationException
@@ -97,7 +97,7 @@ fun AlbumMenu(
             onGoToArtist = onGoToArtist,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !loadingPlaylistSongs && !download.isConfirming() }) {
-        MediaMenuSheetContent(model)
+        RhythmMediaMenuSheetContent(model)
     }
     download.confirmationDialog(onDismiss)
 }

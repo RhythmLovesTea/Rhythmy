@@ -19,6 +19,7 @@ import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmBrowseScreen
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.BrowseViewModel
 import com.metrolist.shared.generated.resources.Res
@@ -34,7 +35,6 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.screens.BrowseContent
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -77,7 +77,7 @@ fun BrowseScreen(
     // Song-only pages get the same Play and Shuffle row as expanded Home shelves.
     val showSongActions = songs.isNotEmpty() && page.sections.all { section -> section.items.all { it is SongItem } }
 
-    BrowseContent(
+    RhythmBrowseScreen(
         page = page,
         hasMore = viewModel.shared.hasMore,
         browseId = browseId,

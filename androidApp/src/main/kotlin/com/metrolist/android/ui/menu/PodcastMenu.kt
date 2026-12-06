@@ -1,9 +1,9 @@
 package com.metrolist.android.ui.menu
 
 import androidx.compose.runtime.Composable
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuSheetContent
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.podcastMediaMenuModel
 
 @Composable
@@ -38,7 +38,7 @@ fun PodcastMenu(
             onRemoveFromLibrary = onRemoveFromLibrary,
         )
     MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss, canDismiss = { !download.isConfirming() }) {
-        MediaMenuSheetContent(model)
+        RhythmMediaMenuSheetContent(model)
     }
     download.confirmationDialog(onDismiss)
 }

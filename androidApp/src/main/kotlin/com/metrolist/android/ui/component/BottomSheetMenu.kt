@@ -48,18 +48,22 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.LocalPlayerImmersiveMode
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.android.ui.component.DensityAwareDialog as Dialog
 import com.metrolist.shared.ui.components.ModalSheetState as SheetState
 import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
@@ -99,8 +103,8 @@ fun AdaptiveModalBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberBottomSheetState(SheetValue.Hidden),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
-    shape: Shape = ComponentShapes.BottomSheetShape,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape: Shape = RhythmExpressiveShapeTokens.BottomSheet,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = 0.dp,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
@@ -111,7 +115,7 @@ fun AdaptiveModalBottomSheet(
                     .padding(vertical = 12.dp)
                     .size(width = 40.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
         )
     },
     contentWindowInsets: @Composable () -> WindowInsets = { WindowInsets.safeDrawing },
@@ -119,7 +123,14 @@ fun AdaptiveModalBottomSheet(
     gesturesEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (LocalIsTv.current) {
+    val density = LocalDensity.current
+    val containerWidthDp =
+        with(density) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
+    val isTabletWidth = containerWidthDp.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
+    if (LocalIsTv.current || isTabletWidth) {
         Dialog(onDismissRequest = onDismissRequest) {
             ApplyPlayerImmersiveMode()
             val initialFocusRequester = remember { FocusRequester() }
@@ -133,9 +144,9 @@ fun AdaptiveModalBottomSheet(
                     modifier
                         .ignoreHeldActivationRelease()
                         .fillMaxWidth()
-                        .widthIn(max = sheetMaxWidth)
-                        .heightIn(max = 640.dp),
-                shape = shape,
+                        .widthIn(max = if (LocalIsTv.current) sheetMaxWidth else 560.dp)
+                        .heightIn(max = 680.dp),
+                shape = RhythmExpressiveShapeTokens.ExtraLarge,
                 color = containerColor,
                 contentColor = contentColor,
                 tonalElevation = tonalElevation,
@@ -147,7 +158,7 @@ fun AdaptiveModalBottomSheet(
                             .focusRequester(initialFocusRequester)
                             .focusGroup()
                             .focusRestorer()
-                            .padding(24.dp),
+                            .padding(20.dp),
                     content = content,
                 )
             }
@@ -202,8 +213,8 @@ fun AnimatedBottomSheet(
     modifier: Modifier = Modifier,
     sheetState: SheetState = rememberBottomSheetState(SheetValue.Hidden),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
-    shape: Shape = ComponentShapes.BottomSheetShape,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    shape: Shape = RhythmExpressiveShapeTokens.BottomSheet,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = 0.dp,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
@@ -214,7 +225,7 @@ fun AnimatedBottomSheet(
                     .padding(vertical = 12.dp)
                     .size(width = 40.dp, height = 4.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)),
         )
     },
     contentWindowInsets: @Composable () -> WindowInsets = { WindowInsets.safeDrawing },
@@ -260,12 +271,19 @@ fun AnimatedBottomSheet(
 fun BottomSheetMenu(
     modifier: Modifier = Modifier,
     state: MenuState,
-    background: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    background: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     val sheetState = rememberBottomSheetState(SheetValue.Hidden)
+    val density = LocalDensity.current
+    val containerWidthDp =
+        with(density) {
+            LocalWindowInfo.current.containerSize.width
+                .toDp()
+        }
+    val isTabletWidth = containerWidthDp.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
     val isTv = LocalIsTv.current
 
-    if (isTv) {
+    if (isTv || isTabletWidth) {
         PopupVisibility(visible = state.isVisible) {
             Dialog(onDismissRequest = state::dismiss) {
                 ApplyPlayerImmersiveMode()
@@ -280,9 +298,9 @@ fun BottomSheetMenu(
                         modifier
                             .ignoreHeldActivationRelease()
                             .fillMaxWidth()
-                            .widthIn(max = 720.dp)
-                            .heightIn(max = 640.dp),
-                    shape = ComponentShapes.MenuExteriorShape,
+                            .widthIn(max = if (isTv) 720.dp else 560.dp)
+                            .heightIn(max = 680.dp),
+                    shape = RhythmExpressiveShapeTokens.ExtraLarge,
                     color = background,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {

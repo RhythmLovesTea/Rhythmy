@@ -20,6 +20,7 @@ import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.android.ui.rhythm.components.RhythmMediaMenuSheetContent
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
@@ -47,7 +48,6 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.EditSongDialog
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.utils.ShareUrls
@@ -247,7 +247,7 @@ fun SongMenu(
             sheetState = menuSheetState,
             canDismiss = { !downloadAction.isConfirming() },
         ) {
-            MediaMenuSheetContent(model)
+            RhythmMediaMenuSheetContent(model)
         }
     }
 }

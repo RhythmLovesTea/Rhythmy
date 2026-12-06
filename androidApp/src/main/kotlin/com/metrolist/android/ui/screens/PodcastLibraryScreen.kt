@@ -12,37 +12,35 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,8 +54,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
-import com.metrolist.android.playback.SongDownloadManager
-import com.metrolist.android.ui.download.rememberDownloadPermissionGate
+import com.metrolist.android.ui.rhythm.components.PlayingEqIcon
+import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
+import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
+import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShapeFor
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PodcastEntity
 import com.metrolist.shared.db.entities.Song
@@ -92,16 +92,13 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
-import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.utils.formatDuration
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -127,9 +124,8 @@ fun PodcastLibraryScreen(
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val savedEpisodes by remember(database) { database.dao().savedPodcastEpisodesByCreateDateAsc() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    val downloadedEpisodes by remember(database) { database.dao().downloadedPodcastEpisodesByCreateDateAsc() }.collectAsStateWithLifecycle(
-        initialValue = emptyList(),
-    )
+    val downloadedEpisodes by remember(database) { database.dao().downloadedPodcastEpisodesByCreateDateAsc() }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
     val bookmarkedChannels by remember(database) { database.dao().bookmarkedPodcastChannels() }
         .collectAsStateWithLifecycle(initialValue = emptyList())
 
@@ -152,7 +148,6 @@ fun PodcastLibraryScreen(
             val subscribed =
                 subscribedPodcasts.map { podcast ->
                     ArtistItem(
-                        // Older saved shows may lack channelId; use the show route so they remain reachable.
                         id = podcast.channelId ?: podcast.id,
                         title = podcast.author ?: podcast.title,
                         thumbnail = podcast.thumbnailUrl,
@@ -190,10 +185,8 @@ fun PodcastLibraryScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding =
-                androidx.compose.foundation.layout
-                    .PaddingValues(bottom = bottomInset + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(bottom = bottomInset + 96.dp),
         ) {
             item(key = "podcast_filters") {
                 PodcastFilterChips(
@@ -208,7 +201,7 @@ fun PodcastLibraryScreen(
 
             if (showEpisodes) {
                 item(key = "rdpn_playlist") {
-                    AutoPlaylistCard(
+                    RhythmAutoPlaylistCard(
                         type = "podcasts",
                         title = stringResource(Res.string.new_episodes),
                         subtitle = stringResource(Res.string.auto_playlist),
@@ -217,7 +210,7 @@ fun PodcastLibraryScreen(
                     )
                 }
                 item(key = "se_playlist") {
-                    AutoPlaylistCard(
+                    RhythmAutoPlaylistCard(
                         type = "SE",
                         title = stringResource(Res.string.episodes_for_later),
                         subtitle = stringResource(Res.string.auto_playlist),
@@ -312,6 +305,7 @@ fun PodcastLibraryScreen(
                         finite = true,
                     )
                 },
+                shape = RoundedCornerShape(18.dp),
                 icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
@@ -343,34 +337,30 @@ private fun PodcastFilterChips(
 }
 
 @Composable
-private fun AutoPlaylistCard(
+private fun RhythmAutoPlaylistCard(
     type: String,
     title: String,
     subtitle: String,
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
-    Card(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(18.dp),
+    val artShape = rememberRhythmExpressiveShapeFor(ExpressiveShapeTarget.PLAYLIST_ART, RoundedCornerShape(16.dp))
+    Surface(
+        onClick = onClick,
+        shape = RhythmExpressiveShapeTokens.Medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(
                 modifier =
                     Modifier
-                        .size(
-                            56.dp,
-                        ).clip(gridCellShape())
+                        .size(54.dp)
+                        .clip(artShape)
                         .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -387,7 +377,7 @@ private fun AutoPlaylistCard(
                         icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(26.dp),
                     )
                 }
             }
@@ -406,8 +396,9 @@ private fun SectionLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.secondary,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
     )
 }
 
@@ -416,26 +407,28 @@ private fun PodcastShowRow(
     podcast: PodcastEntity,
     onClick: () -> Unit,
 ) {
-    Card(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    val artShape = rememberRhythmExpressiveShapeFor(ExpressiveShapeTarget.ALBUM_ART, RoundedCornerShape(16.dp))
+    Surface(
+        onClick = onClick,
+        shape = RhythmExpressiveShapeTokens.Medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             AsyncImage(
                 model = podcast.thumbnailUrl,
                 contentDescription = podcast.title,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(gridCellShape()),
+                modifier = Modifier.size(60.dp).clip(artShape),
             )
             Column(Modifier.weight(1f)) {
                 Text(
                     podcast.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -458,25 +451,28 @@ private fun PodcastLibraryChannelRow(
     channel: ArtistItem,
     onClick: () -> Unit,
 ) {
-    Card(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    val artShape = rememberRhythmExpressiveShapeFor(ExpressiveShapeTarget.ARTIST_ART, CircleShape)
+    Surface(
+        onClick = onClick,
+        shape = RhythmExpressiveShapeTokens.Medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             AsyncImage(
                 model = channel.thumbnail,
                 contentDescription = channel.title,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(gridCellShape()),
+                modifier = Modifier.size(56.dp).clip(artShape),
             )
             Text(
                 channel.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -496,20 +492,27 @@ private fun DownloadSortHeader(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            Text(
-                text =
-                    when (sort) {
-                        DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
-                        DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
-                        DownloadSort.ARTIST -> stringResource(Res.string.artist)
-                    },
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.menuAnchorSemantics(expanded).clickable { expanded = true }.padding(8.dp),
-            )
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.menuAnchorSemantics(expanded).clickable { expanded = true },
+            ) {
+                Text(
+                    text =
+                        when (sort) {
+                            DownloadSort.CREATE_DATE -> stringResource(Res.string.sort_by_create_date)
+                            DownloadSort.NAME -> stringResource(Res.string.sort_by_name)
+                            DownloadSort.ARTIST -> stringResource(Res.string.artist)
+                        },
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
             DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
                 DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                     DownloadSort.entries.forEachIndexed { index, candidate ->
@@ -533,15 +536,26 @@ private fun DownloadSortHeader(
                 }
             }
         }
-        IconButton(onClick = onToggleDirection, shapes = IconButtonDefaults.shapes()) {
+        Spacer(Modifier.size(8.dp))
+        FilledTonalIconButton(
+            onClick = onToggleDirection,
+            modifier = Modifier.size(34.dp),
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(
                 if (descending) MetrolistIcons.Outlined.KeyboardArrowDown else MetrolistIcons.Outlined.KeyboardArrowUp,
                 contentDescription =
                     stringResource(if (descending) Res.string.playlist_direction_descending else Res.string.playlist_direction_ascending),
+                modifier = Modifier.size(18.dp),
             )
         }
         Spacer(Modifier.weight(1f))
-        Text("$count", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.secondary)
+        Text(
+            text = "$count",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
@@ -555,35 +569,38 @@ private fun PodcastLibraryEpisodeRow(
     onDownload: (() -> Unit)?,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Card(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = RoundedCornerShape(18.dp),
+    val showActiveEq = isActive && !Settings.shared.uiEnhancements
+    val artShape = rememberRhythmExpressiveShapeFor(ExpressiveShapeTarget.SONG_ART, RoundedCornerShape(14.dp))
+    Surface(
+        onClick = onClick,
+        shape = RhythmExpressiveShapeTokens.Medium,
+        color =
+            if (showActiveEq) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(72.dp).clip(gridCellShape())) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(64.dp).clip(artShape), contentAlignment = Alignment.Center) {
                 AsyncImage(
                     model = song.song.thumbnailUrl,
                     contentDescription = song.song.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
                 )
-                SongThumbnailPlayingIndicator(
-                    isActive = isActive && !Settings.shared.uiEnhancements,
-                    isPlaying = isPlaying,
-                    shape = gridCellShape(),
-                )
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     song.song.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (showActiveEq) FontWeight.Bold else FontWeight.SemiBold,
+                    color = if (showActiveEq) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -601,6 +618,13 @@ private fun PodcastLibraryEpisodeRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 EpisodePlayedIndicator(song.id, song.song.duration.toLong())
+            }
+            if (showActiveEq) {
+                PlayingEqIcon(
+                    isPlaying = isPlaying,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
             }
             Box {
                 IconButton(

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmHistoryScreen
 import com.metrolist.android.viewmodels.HistoryError
 import com.metrolist.android.viewmodels.HistoryViewModel
 import com.metrolist.shared.db.MusicDatabase
@@ -31,7 +32,6 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.screens.DeleteHistoryDialog
 import com.metrolist.shared.ui.screens.EditHistoryDialog
-import com.metrolist.shared.ui.screens.HistoryContent
 import com.metrolist.shared.utils.formatHistoryMonth
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -57,7 +57,7 @@ fun HistoryScreen(
     val entries = uiState.uiEntries
     val displayedEntries = uiState.uiDisplayedEntries
 
-    HistoryContent(
+    RhythmHistoryScreen(
         headerActions = { BuiltinPlaylistMenuButton(BuiltinPlaylist.HISTORY, koinInject<MusicDatabase>()) },
         entries = entries,
         onLoadMore = if (uiState.hasMore) viewModel::loadMore else null,

@@ -93,6 +93,8 @@ import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.components.RhythmFilterPillRow
+import com.metrolist.android.ui.rhythm.screens.RhythmLibraryScreen
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
@@ -110,6 +112,7 @@ import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_question
 import com.metrolist.shared.generated.resources.error_occurred
+import com.metrolist.shared.generated.resources.filter_all
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.local_playlist
@@ -142,7 +145,6 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
@@ -158,7 +160,6 @@ import com.metrolist.shared.ui.menu.toggleAlbumInLibrary
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
-import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
@@ -472,12 +473,13 @@ fun LibraryScreen(
                         .padding(top = topPadding),
             ) {
                 val text = libraryContentText()
-                ChipShelf(
+                RhythmFilterPillRow(
                     options = LibraryFilter.entries,
                     selectedOption = selectedFilter,
                     onSelectionChange = onFilterChange,
+                    allLabel = stringResource(Res.string.filter_all),
                     label = { text.filterLabels.getValue(it) },
-                    modifier = Modifier.padding(top = 1.dp),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
                 )
                 PodcastLibraryScreen(
                     onNavigateToPodcast = onNavigateToPodcast,
@@ -486,8 +488,7 @@ fun LibraryScreen(
                 )
             }
         } else {
-            LibraryContent(
-                presentation = viewModel.shared.presentation,
+            RhythmLibraryScreen(
                 text = libraryContentText(),
                 items = uiState.items,
                 albumItems = uiState.albums,

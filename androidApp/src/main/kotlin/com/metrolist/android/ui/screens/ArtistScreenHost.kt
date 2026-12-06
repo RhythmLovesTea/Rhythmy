@@ -33,6 +33,7 @@ import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmArtistScreen
 import com.metrolist.android.ui.theme.SystemBarAppearance
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.ArtistViewModel
@@ -57,7 +58,6 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.screens.ArtistScreen
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.launch
@@ -182,7 +182,7 @@ fun ArtistScreenHost(
     }
 
     val likedSongs by SongLikeState.likedSongs.collectAsState()
-    ArtistScreen(
+    RhythmArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
         artist = displayArtist,

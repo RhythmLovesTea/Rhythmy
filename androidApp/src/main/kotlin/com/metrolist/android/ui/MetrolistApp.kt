@@ -13,6 +13,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -23,6 +24,8 @@ import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -190,6 +193,7 @@ import com.metrolist.android.ui.component.MenuState
 import com.metrolist.android.ui.component.TabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
+import com.metrolist.android.ui.component.resolveTopBarCircleContainerColor
 import com.metrolist.android.ui.components.AccountMenu
 import com.metrolist.android.ui.components.DesktopCaptionBar
 import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
@@ -201,6 +205,9 @@ import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
 import com.metrolist.android.ui.player.MusicVideoSurface
 import com.metrolist.android.ui.player.PictureInPictureHelper
+import com.metrolist.android.ui.rhythm.player.RhythmExpressiveMiniPlayerHeight
+import com.metrolist.android.ui.rhythm.player.RhythmFullPlayerHost
+import com.metrolist.android.ui.rhythm.player.RhythmMaterialMiniPlayerHeight
 import com.metrolist.android.ui.screens.AboutArtistScreen
 import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
@@ -255,7 +262,6 @@ import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
-import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.isHistoryPlaylistId
@@ -264,6 +270,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
+import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.continue_playback_message
@@ -272,7 +279,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -331,7 +337,6 @@ import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
-import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -367,7 +372,6 @@ import com.metrolist.shared.ui.navigation.visibleSidebarScreens
 import com.metrolist.shared.ui.navigation.withPointerInput
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
-import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
@@ -918,9 +922,9 @@ fun MetrolistApp(
             if (useDesktopMiniPlayer) {
                 DesktopMiniPlayerHeight
             } else if (isExpressiveMiniPlayer) {
-                ExpressiveMiniPlayerHeight
+                RhythmExpressiveMiniPlayerHeight
             } else if (isModernMiniPlayer) {
-                modernMiniPlayerHeight(LocalDensity.current)
+                RhythmMaterialMiniPlayerHeight
             } else {
                 MiniPlayerHeight
             }
@@ -1001,14 +1005,26 @@ fun MetrolistApp(
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
             LocalPlaylistAdder provides addToPlaylist,
         ) {
-            val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+            val appAccountButton: @Composable (Modifier, Boolean) -> Unit = { buttonModifier, showCircleBackdrop ->
                 val accountName = authManager.accountName
                 val accountThumbnail = authManager.accountThumbnail
                 var showAccountMenu by remember { mutableStateOf(false) }
                 val updatePending = stringResource(Res.string.update_pending)
+                val interactionSource = remember { MutableInteractionSource() }
+                val isPressed by interactionSource.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = if (isPressed) 0.90f else 1f,
+                    animationSpec =
+                        spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                    label = "accountButtonScale",
+                )
                 Box {
                     IconButton(
                         onClick = { showAccountMenu = true },
+                        interactionSource = interactionSource,
                         modifier =
                             (
                                 if (hasPendingUpdate) {
@@ -1016,7 +1032,10 @@ fun MetrolistApp(
                                 } else {
                                     buttonModifier
                                 }
-                            ).tvFocusHighlight(
+                            ).graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }.tvFocusHighlight(
                                 CircleShape,
                                 scale = 1.08f,
                                 bringIntoView = false,
@@ -1027,6 +1046,7 @@ fun MetrolistApp(
                             accountName = accountName,
                             accountThumbnail = accountThumbnail,
                             hasPendingUpdate = hasPendingUpdate,
+                            showCircleBackdrop = showCircleBackdrop,
                         )
                     }
                     if (showAccountMenu) {
@@ -1075,7 +1095,7 @@ fun MetrolistApp(
                     color = appBackground,
                 ) {
                     val captionSize = with(LocalDensity.current) { captionHeight.toDp() }
-                    appAccountButton(Modifier.size(captionSize).systemGestureExclusion())
+                    appAccountButton(Modifier.size(captionSize).systemGestureExclusion(), false)
                     BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (currentRoute != Screen.Search) {
                             if (maxWidth < 240.dp) {
@@ -1536,7 +1556,7 @@ fun MetrolistApp(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    stringResource(Res.string.app_name)
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1649,7 +1669,10 @@ fun MetrolistApp(
                                                         }
                                                     }
                                                     if (!hasDesktopCaption) {
-                                                        appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
+                                                        appAccountButton(
+                                                            if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier,
+                                                            !useFloatingTopBar,
+                                                        )
                                                     }
                                                 }
                                                 if (useFloatingTopBar) {
@@ -1673,7 +1696,7 @@ fun MetrolistApp(
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.surface
                                                                     },
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {
@@ -1980,13 +2003,14 @@ fun MetrolistApp(
                             },
                         ) {
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
-                            PlayerScreen(
+                            RhythmFullPlayerHost(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
                                 viewModel = playerViewModel,
                                 bottomSheetState = playerBottomSheetState,
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
                                 onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
                                 onLyricsVisibleChange = { lyricsVisible = it },
+                                useDesktopUi = useDesktopUi,
                                 onClose = {
                                     playerBottomSheetState.collapseSoft()
                                     if (usesDirectionalNavigation) {
@@ -2195,13 +2219,25 @@ private fun TopBarProfileAvatar(
     accountName: String,
     accountThumbnail: String,
     hasPendingUpdate: Boolean,
+    showCircleBackdrop: Boolean = false,
 ) {
-    Box(modifier = Modifier.size(30.dp)) {
+    val boxSize = if (showCircleBackdrop) 40.dp else 30.dp
+    val avatarSize = if (showCircleBackdrop) 26.dp else 24.dp
+    Box(modifier = Modifier.size(boxSize)) {
+        if (showCircleBackdrop) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(resolveTopBarCircleContainerColor()),
+            )
+        }
         Box(
             modifier =
                 Modifier
                     .align(Alignment.Center)
-                    .size(24.dp)
+                    .size(avatarSize)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainer),
             contentAlignment = Alignment.Center,
@@ -2225,7 +2261,7 @@ private fun TopBarProfileAvatar(
                         MetrolistIcons.Outlined.AccountCircle,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(avatarSize),
                     )
                 }
                 CoilAsyncImage(
@@ -2243,7 +2279,7 @@ private fun TopBarProfileAvatar(
                     MetrolistIcons.Outlined.AccountCircle,
                     contentDescription = stringResource(Res.string.profile),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(avatarSize),
                 )
             }
         }
@@ -2277,7 +2313,7 @@ private fun AppTitleWithUpdateWarning(
             text = title,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
+            style = MaterialTheme.typography.titleLargeEmphasized.copy(fontWeight = FontWeight.Bold),
         )
         if (showWarning) {
             Text(

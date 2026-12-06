@@ -94,6 +94,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.rhythm.screens.RhythmPlaylistContent
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.viewmodels.AutoPlaylistPresentationInput
 import com.metrolist.android.viewmodels.prepareAutoPlaylistSongs
@@ -183,7 +184,6 @@ import com.metrolist.shared.ui.components.topPlaylistOrderControlsText
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedErrorMessage
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.collectionFilterBarText
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
@@ -853,7 +853,7 @@ fun AutoPlaylistScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(modifier = Modifier.fillMaxSize().padding(bottom = paddingValues.calculateBottomPadding())) {
-                PlaylistContent(
+                RhythmPlaylistContent(
                     selectionActive = selection.active,
                     onMoreOptions = { showCollectionMenu = true },
                     playlist =
@@ -956,7 +956,7 @@ fun AutoPlaylistScreen(
                             }
 
                             "cached" -> {
-                                if (collectionQuery.isNotBlank()) return@PlaylistContent
+                                if (collectionQuery.isNotBlank()) return@RhythmPlaylistContent
                                 val currentSongs = pendingCachedSongs ?: displayedSongs
                                 val from = currentSongs.getOrNull(fromIndex)
                                 val to = currentSongs.getOrNull(toIndex)
