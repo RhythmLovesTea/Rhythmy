@@ -90,6 +90,7 @@ import com.metrolist.android.ui.rhythm.components.RhythmFilterPillRow
 import com.metrolist.android.ui.rhythm.components.RhythmGroupedButton
 import com.metrolist.android.ui.rhythm.components.RhythmMediaGridCard
 import com.metrolist.android.ui.rhythm.components.RhythmMediaRow
+import com.metrolist.android.ui.rhythm.components.RhythmPillChip
 import com.metrolist.android.ui.rhythm.components.RhythmSearchPillBar
 import com.metrolist.android.ui.rhythm.theme.ExpressiveMaterialShape
 import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
@@ -381,13 +382,18 @@ fun RhythmLibraryScreen(
         val reorderScrollConnection = remember(reorderState) { RhythmLibraryReorderScrollConnection { reorderState.isAnyItemDragging } }
         val columns = if (isGridView) currentGridCells() else GridCells.Fixed(1)
         val filterOptions =
-            remember(Settings.shared.hidePodcasts) {
-                LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
+            remember(effectiveFilter, Settings.shared.hidePodcasts) {
+                if (effectiveFilter == LibraryFilter.ALBUMS) {
+                    listOf(LibraryFilter.ALBUMS)
+                } else {
+                    LibraryFilter.entries
+                        .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
+                        LibraryFilter.TRACKS
+                }
             }
         val showAlphaLabels = effectiveSortType == LibrarySortType.NAME || effectiveSortType == LibrarySortType.ARTIST
         val headerItemCount =
             2 +
-                (if (effectiveFilter == LibraryFilter.ALBUMS) 1 else 0) +
                 (if (isSearchOpen) 1 else 0) +
                 searchedAutoPlaylists.size
 
@@ -405,48 +411,32 @@ fun RhythmLibraryScreen(
             item(key = "library_filter_pills", span = { GridItemSpan(maxLineSpan) }) {
                 RhythmFilterPillRow(
                     options = filterOptions,
-                    selectedOption = selectedFilter,
+                    selectedOption = effectiveFilter,
                     onSelectionChange = onFilterChange,
-                    allLabel = stringResource(Res.string.filter_all),
+                    allLabel = if (effectiveFilter == LibraryFilter.ALBUMS) null else stringResource(Res.string.filter_all),
+                    allowDeselect = true,
                     label = { text.filterLabels.getValue(it) },
-                )
-            }
-
-            if (effectiveFilter == LibraryFilter.ALBUMS) {
-                item(key = "library_album_filter_pills", span = { GridItemSpan(maxLineSpan) }) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        RhythmGroupedButton(size = RhythmButtonSize.Small, isFillMaxWidth = false) {
-                            AlbumFilter.entries.forEachIndexed { idx, albumFilter ->
-                                RhythmButtonWeighted(
-                                    onClick = { Settings.shared.albumFilter = albumFilter },
-                                    selected = Settings.shared.albumFilter == albumFilter,
-                                    type =
-                                        if (Settings.shared.albumFilter ==
-                                            albumFilter
-                                        ) {
-                                            RhythmButtonType.Filled
-                                        } else {
-                                            RhythmButtonType.Tonal
-                                        },
-                                    size = RhythmButtonSize.Small,
-                                    text =
-                                        stringResource(
-                                            when (albumFilter) {
-                                                AlbumFilter.LIKED -> Res.string.liked
-                                                AlbumFilter.LIBRARY -> Res.string.filter_library
-                                            },
-                                        ),
-                                    isFirst = idx == 0,
-                                    isLast = idx == AlbumFilter.entries.lastIndex,
-                                    useWeight = false,
-                                )
+                    trailingContent =
+                        if (effectiveFilter == LibraryFilter.ALBUMS) {
+                            {
+                                AlbumFilter.entries.forEach { albumFilter ->
+                                    RhythmPillChip(
+                                        label =
+                                            stringResource(
+                                                when (albumFilter) {
+                                                    AlbumFilter.LIKED -> Res.string.liked
+                                                    AlbumFilter.LIBRARY -> Res.string.filter_library
+                                                },
+                                            ),
+                                        selected = Settings.shared.albumFilter == albumFilter,
+                                        onClick = { Settings.shared.albumFilter = albumFilter },
+                                    )
+                                }
                             }
-                        }
-                    }
-                }
+                        } else {
+                            null
+                        },
+                )
             }
 
             item(key = "library_order_controls", span = { GridItemSpan(maxLineSpan) }) {

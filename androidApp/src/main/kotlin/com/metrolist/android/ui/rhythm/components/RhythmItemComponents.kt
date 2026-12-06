@@ -244,8 +244,10 @@ fun <T> RhythmFilterPillRow(
     label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
     allLabel: String? = null,
+    allowDeselect: Boolean = allLabel != null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
     leadingContent: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val scrollState = rememberScrollState()
     Row(
@@ -272,10 +274,11 @@ fun <T> RhythmFilterPillRow(
                 label = label(option),
                 selected = selected,
                 onClick = {
-                    onSelectionChange(if (selected && allLabel != null) null else option)
+                    onSelectionChange(if (selected && allowDeselect) null else option)
                 },
             )
         }
+        trailingContent?.invoke()
     }
 }
 
