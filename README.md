@@ -30,6 +30,7 @@
 
 <p>
   <a href="#about">About</a> •
+  <a href="#screenshots">Screenshots</a> •
   <a href="#features">Features</a> •
   <a href="#customization">Customization</a> •
   <a href="#download">Download</a> •
@@ -60,10 +61,44 @@ No compromises between looks and capability—**Rhythmy** gives you Rhythm's sig
 >
 > YouTube Music is region-restricted. If the service is unavailable in your region, use a [VPN or proxy in a supported region](https://one.one.one.one/), or try [changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/).
 
-<!---
-Optional Screenshots Section:
-Once you capture screenshots of Rhythmy on your device, add them to your repository (for example under assets/screenshots/) and drop an image gallery table here.
--->
+---
+
+<a id="screenshots"></a>
+
+## 📱 Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/home.jpeg" alt="Rhythmy Home and Discover screen" width="220" /><br />
+        <b>🏠 Home &amp; Discover</b>
+      </td>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/player-wavy.jpeg" alt="Rhythmy Expressive Player with wavy seekbar" width="220" /><br />
+        <b>🌊 Expressive Player &amp; Wavy Seekbar</b>
+      </td>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/player-yellow.jpeg" alt="Rhythmy Player with dynamic artwork theming" width="220" /><br />
+        <b>🎨 Dynamic Artwork Theming</b>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/settings.jpeg" alt="Rhythmy Rhythm Customization Settings" width="220" /><br />
+        <b>⚙️ Rhythm Customization Hub</b>
+      </td>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/theme-home.jpeg" alt="Rhythmy Theme and Color Intensity settings" width="220" /><br />
+        <b>🌈 Themes &amp; Color Intensity</b>
+      </td>
+      <td align="center" width="33%">
+        <img src="assets/screenshots/expressive-shapes.jpeg" alt="Rhythmy 35 Expressive Polygon Shapes" width="220" /><br />
+        <b>✨ 35 Expressive Shapes</b>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ---
 
@@ -196,8 +231,6 @@ Rhythmy uses a clean **Strangler-UI** separation layered onto Metrolist's Kotlin
 | **Rhythmy Self-Updater** | `androidApp/src/main/kotlin/com/metrolist/android/update/` | GitHub release polling, download progress overlay (`RhythmUpdateBanner`), signature/digest verification, and System / Root / Shizuku installation. |
 | **Core KMP Engine (Metrolist)** | `shared/` | `InnerTubeX` API &amp; cipher resolution, Room 3 database, caching, downloads, lyrics, Listen Together, Cast/DLNA, scrobbling, `MetroEq`/`AutoEq`, and `Settings.shared`. |
 | **Multiplatform Hosts** | `desktopApp/`, `iosApp/` | Preserved upstream Compose Multiplatform desktop and Swift/KMP iOS targets. |
-
-Engineering notes are documented in [`RHYTHM_UI_MIGRATION_GUIDE.md`](RHYTHM_UI_MIGRATION_GUIDE.md) and [`app-self-update-architecture.md`](app-self-update-architecture.md).
 
 ---
 
