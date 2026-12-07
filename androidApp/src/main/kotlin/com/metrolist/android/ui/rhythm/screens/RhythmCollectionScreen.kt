@@ -16,6 +16,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -91,7 +92,9 @@ import com.metrolist.android.ui.rhythm.components.RhythmSearchPillBar
 import com.metrolist.android.ui.rhythm.components.RhythmSongRow
 import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
 import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
+import com.metrolist.android.ui.rhythm.theme.isNonConvexRhythmOutline
 import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShapeFor
+import com.metrolist.android.ui.rhythm.theme.safeRhythmShadowElevation
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add
 import com.metrolist.shared.generated.resources.add_a_song
@@ -965,7 +968,13 @@ private fun RhythmCollectionHeroSection(
             Surface(
                 shape = artworkShape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shadowElevation = 4.dp,
+                shadowElevation = safeRhythmShadowElevation(artworkShape, 4.dp),
+                border =
+                    if (isNonConvexRhythmOutline(artworkShape)) {
+                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                    } else {
+                        null
+                    },
                 modifier =
                     Modifier
                         .size(artworkSize)

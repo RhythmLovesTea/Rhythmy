@@ -64,7 +64,12 @@ private fun sentrySmoke() {
     var configured: SentryOptions? = null
     val envelopes = mutableListOf<ByteArray>()
     Sentry.init { options ->
-        configureDesktopSentry(options, release = "native-smoke", environment = "native-smoke")
+        configureDesktopSentry(
+            options,
+            release = "native-smoke",
+            environment = "native-smoke",
+            dsn = "https://00000000000000000000000000000000@sentry.invalid/0",
+        )
         options.setTransportFactory { transportOptions, _ ->
             val rateLimiter = RateLimiter(transportOptions)
             object : ITransport {

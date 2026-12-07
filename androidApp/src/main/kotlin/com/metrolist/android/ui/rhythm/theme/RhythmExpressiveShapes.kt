@@ -13,14 +13,18 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
@@ -387,6 +391,38 @@ private fun defaultRhythmShapeForTarget(target: ExpressiveShapeTarget): Shape =
         ExpressiveShapeTarget.PLAYER_CONTROLS -> MaterialShapes.Sunny.toRhythmComposeShape()
         ExpressiveShapeTarget.MINI_PLAYER -> RoundedCornerShape(16.dp)
     }
+
+/**
+ * Returns `true` when [shape] produces a custom [Outline.Generic] path rather than a
+ * convex [RoundedCornerShape] or [RectangleShape].
+ */
+fun isNonConvexRhythmOutline(shape: Shape): Boolean = shape !is RoundedCornerShape && shape !== RectangleShape
+
+/**
+ * Clamps [elevation] to `0.dp` for non-convex expressive polygon shapes because Android HWUI's
+ * `SkShadowTessellator::computeConcaveShadow` can stall RenderThread on multi-lobe cubic paths.
+ */
+fun safeRhythmShadowElevation(
+    shape: Shape,
+    elevation: Dp,
+): Dp = if (isNonConvexRhythmOutline(shape)) 0.dp else elevation
+
+/**
+ * Applies [Modifier.shadow] only when [safeRhythmShadowElevation] is positive so custom polygon
+ * outlines do not trigger concave HWUI shadow tessellation.
+ */
+fun Modifier.safeRhythmShadow(
+    elevation: Dp,
+    shape: Shape,
+    clip: Boolean = elevation > 0.dp,
+): Modifier {
+    val safeElevation = safeRhythmShadowElevation(shape, elevation)
+    return if (safeElevation > 0.dp) {
+        shadow(elevation = safeElevation, shape = shape, clip = clip)
+    } else {
+        this
+    }
+}
 
 @Composable
 fun rememberRhythmExpressiveShape(shape: ExpressiveMaterialShape): Shape =

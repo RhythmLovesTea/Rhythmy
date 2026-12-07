@@ -80,7 +80,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -97,6 +96,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.ui.rhythm.theme.ExpressiveMaterialShape
 import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShape
+import com.metrolist.android.ui.rhythm.theme.safeRhythmShadow
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.settings.Settings
@@ -659,7 +659,7 @@ private fun <T> RhythmFloatingSearchButton(
                     scaleX = searchScale
                     scaleY = searchScale
                 }.then(modifier)
-                .shadow(elevation = 3.dp, shape = searchShape, clip = false)
+                .safeRhythmShadow(elevation = 3.dp, shape = searchShape, clip = false)
                 .clip(searchShape)
                 .background(containerColor)
                 .selectable(

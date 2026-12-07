@@ -13,6 +13,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -124,8 +125,10 @@ import com.metrolist.android.ui.rhythm.components.rhythmMediaSubtitle
 import com.metrolist.android.ui.rhythm.theme.ExpressiveMaterialShape
 import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
 import com.metrolist.android.ui.rhythm.theme.RhythmExpressiveShapeTokens
+import com.metrolist.android.ui.rhythm.theme.isNonConvexRhythmOutline
 import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShape
 import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShapeFor
+import com.metrolist.android.ui.rhythm.theme.safeRhythmShadowElevation
 import com.metrolist.shared.constants.GridRowSpacing
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.SectionGridCells
@@ -535,7 +538,13 @@ private fun RhythmPodcastHero(
                 Surface(
                     shape = artworkShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 3.dp,
+                    shadowElevation = safeRhythmShadowElevation(artworkShape, 3.dp),
+                    border =
+                        if (isNonConvexRhythmOutline(artworkShape)) {
+                            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                        } else {
+                            null
+                        },
                     modifier = Modifier.size(104.dp).clip(artworkShape),
                 ) {
                     AsyncImage(

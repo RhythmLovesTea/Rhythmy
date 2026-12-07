@@ -18,6 +18,7 @@ import com.metrolist.shared.utils.sendPlaybackClientStats
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import com.metrolist.android.BuildConfig as AndroidBuildConfig
 
 internal fun androidSentryRelease(version: String): String = "com.metrolist.music.kmp@$version"
 
@@ -49,13 +50,13 @@ object SentryManager {
         if (Sentry.isEnabled()) return
 
         SentryAndroid.init(application) { options ->
-            options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
+            options.dsn = "https://9a2a6221e7ebd907e1527a69481a7f4e@o4512559308996608.ingest.de.sentry.io/4512559323807824"
             options.release = androidSentryRelease(BuildConfig.APP_VERSION)
             BuildConfig.SOURCE_REVISION.takeIf(String::isNotBlank)?.let { options.setTag("source_revision", it) }
             options.sampleRate = 1.0
             options.tracesSampleRate = 0.0
             options.isDebug = false
-            options.environment = "production"
+            options.environment = if (AndroidBuildConfig.BUILD_TYPE == "release") "production" else AndroidBuildConfig.BUILD_TYPE
             options.isAttachServerName = false
             options.isEnableUncaughtExceptionHandler = true
             options.isEnableAutoSessionTracking = true

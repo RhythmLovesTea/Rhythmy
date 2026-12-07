@@ -25,6 +25,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,6 +87,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -117,7 +120,9 @@ import com.metrolist.android.ui.rhythm.components.ThumbStyle
 import com.metrolist.android.ui.rhythm.components.WaveSlider
 import com.metrolist.android.ui.rhythm.components.styledProgressBarContainerHeight
 import com.metrolist.android.ui.rhythm.theme.ExpressiveShapeTarget
+import com.metrolist.android.ui.rhythm.theme.isNonConvexRhythmOutline
 import com.metrolist.android.ui.rhythm.theme.rememberRhythmExpressiveShapeFor
+import com.metrolist.android.ui.rhythm.theme.safeRhythmShadowElevation
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.animatedArtworkSource
 import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
@@ -1314,7 +1319,6 @@ fun RhythmPlayerArtworkStage(
     val expressiveArtworkShape =
         rememberRhythmExpressiveShapeFor(
             target = ExpressiveShapeTarget.PLAYER_ART,
-            fallbackShape = RoundedCornerShape(dynamicCornerDp),
         )
     val effectiveShape =
         if (showVideoSurface || canvasSelection != null || !Settings.shared.rhythmExpressiveShapesEnabled) {
@@ -1322,6 +1326,12 @@ fun RhythmPlayerArtworkStage(
         } else {
             expressiveArtworkShape
         }
+    val artworkShadowElevation =
+        safeRhythmShadowElevation(
+            shape = effectiveShape,
+            elevation = if (isPlaying) 14.dp else 4.dp,
+        )
+    val showExpressiveOutlineTreatment = isNonConvexRhythmOutline(effectiveShape)
 
     val dragOffsetX = remember { Animatable(0f) }
     val coroutineScope = rememberCoroutineScope()
@@ -1399,10 +1409,41 @@ fun RhythmPlayerArtworkStage(
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            modifier = Modifier.fillMaxSize(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (showExpressiveOutlineTreatment) {
+                            Modifier.drawBehind {
+                                val glowRadius = size.minDimension * 0.5f
+                                if (glowRadius > 0f) {
+                                    drawCircle(
+                                        brush =
+                                            Brush.radialGradient(
+                                                colors =
+                                                    listOf(
+                                                        colors.accentColor.copy(alpha = if (isPlaying) 0.24f else 0.14f),
+                                                        Color.Transparent,
+                                                    ),
+                                                radius = glowRadius,
+                                            ),
+                                        radius = glowRadius,
+                                    )
+                                }
+                            }
+                        } else {
+                            Modifier
+                        },
+                    ),
             shape = effectiveShape,
             color = colors.actionContainer.copy(alpha = 0.35f),
-            shadowElevation = if (isPlaying) 14.dp else 4.dp,
+            shadowElevation = artworkShadowElevation,
+            border =
+                if (showExpressiveOutlineTreatment) {
+                    BorderStroke(1.dp, colors.textColor.copy(alpha = 0.14f))
+                } else {
+                    null
+                },
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
