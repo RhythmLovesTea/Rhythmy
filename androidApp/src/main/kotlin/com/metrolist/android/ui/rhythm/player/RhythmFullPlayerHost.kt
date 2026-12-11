@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -98,6 +99,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.player.FullscreenPlayerContent
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
+import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.QueueScreen
 import com.metrolist.shared.ui.player.rememberQueueSession
@@ -133,6 +135,7 @@ fun RhythmFullPlayerHost(
     onPlayPauseFocusRequested: () -> Unit = {},
     onLyricsVisibleChange: (Boolean) -> Unit = {},
     isScreenVisible: Boolean = true,
+    supportsLandscapeLyricsExpansion: Boolean = true,
     useDesktopUi: Boolean = false,
 ) {
     val isTv = LocalIsTv.current
@@ -151,6 +154,7 @@ fun RhythmFullPlayerHost(
             onPlayPauseFocusRequested = onPlayPauseFocusRequested,
             onLyricsVisibleChange = onLyricsVisibleChange,
             isScreenVisible = isScreenVisible,
+            supportsLandscapeLyricsExpansion = supportsLandscapeLyricsExpansion,
         )
         return
     }
@@ -334,11 +338,6 @@ fun RhythmFullPlayerHost(
     val shouldHideSystemBars =
         !isInPipMode &&
             ((isFullscreen && contentState.isVisible) || (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded)))
-    platform.PlayerWindowEffects(
-        hideSystemBars = shouldHideSystemBars,
-        lockLandscape = isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && !isInPipMode,
-        lightStatusBars = colors.lightStatusBars.takeIf { contentState.isVisible },
-    )
 
     val context = LocalContext.current
     val addToPlaylist = LocalPlaylistAdder.current
@@ -375,6 +374,21 @@ fun RhythmFullPlayerHost(
         }
         val landscapeQueueVisible = isLandscapeTwoPane && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
         val queueCoversPlayer = !isLandscapeTwoPane && queueSheetState.isSettledExpanded
+        val playerCoversStatusBar =
+            contentState.isVisible &&
+                !queueCoversPlayer &&
+                (
+                    isFullscreen ||
+                        bottomSheetState.isSettledExpanded ||
+                        (!bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && bottomSheetState.progress >= 0.9f)
+                )
+        val effectiveLightStatusBars =
+            (if (isFullscreen) false else colors.lightStatusBars).takeIf { playerCoversStatusBar }
+        platform.PlayerWindowEffects(
+            hideSystemBars = shouldHideSystemBars,
+            lockLandscape = isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed && !isInPipMode,
+            lightStatusBars = effectiveLightStatusBars,
+        )
         val queuePanelWidth = minOf(480.dp, screenWidth / 2)
         val queuePanelSlidePx = with(LocalDensity.current) { queuePanelWidth.toPx() } / 2f
         val queueSlideDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
@@ -387,8 +401,8 @@ fun RhythmFullPlayerHost(
                 PlayerArtworkCrossfade()
             }
 
-        LaunchedEffect(isLandscapeTwoPane, uiState.isLyricsExpanded) {
-            if (isLandscapeTwoPane && uiState.isLyricsExpanded) {
+        LaunchedEffect(isLandscapeTwoPane, supportsLandscapeLyricsExpansion, uiState.isLyricsExpanded) {
+            if ((isLandscapeTwoPane || !supportsLandscapeLyricsExpansion) && uiState.isLyricsExpanded) {
                 viewModel.setLyricsExpanded(false)
             }
         }
@@ -533,228 +547,165 @@ fun RhythmFullPlayerHost(
                 null
             }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            RhythmPlayerBackdrop(
-                artworkUrl = currentSong?.displayThumbnail,
-                accentColor = colors.accentColor,
-                gradientColors = uiState.gradientColors,
-                baseColor = colors.baseSurfaceColor,
-                isPlaying = isPlaying,
-                isVisible = contentState.isVisible && !isFullscreen,
-                isActive = activeContent,
-                isLyricsVisible = uiState.isLyricsVisible,
-                isVideoSurfaceVisible = showVideoSurface,
-                isHorizontalLayout = isLandscapeTwoPane,
-                canvasOverlay =
-                    canvasSelection.takeIf { isCanvasBackdropVisible }?.let { selection ->
-                        {
-                            platform.AnimatedCoverVideo(
-                                url = selection.url,
-                                headers =
-                                    selection.video
-                                        ?.resource
-                                        ?.headers
-                                        .orEmpty(),
-                                playbackResource = selection.video?.resource,
-                                cacheKey = selection.cacheKey,
-                                videoBytes = selection.video?.videoBytes,
-                                clips = selection.video?.clips.orEmpty(),
-                                playing = activeContent && isPlaying,
-                                onError = { playerActions.onRetryCanvas(selection.songId, selection.url) },
-                                onReadyChanged = null,
-                                onFrame = null,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    },
-                modifier = Modifier.graphicsLayer { alpha = if (queueCoversPlayer) 0f else 1f },
-            )
-
-            val contentModifier =
-                Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        alpha = if (queueCoversPlayer) 0f else 1f
-                        if (landscapeQueueVisible) {
-                            translationX =
-                                (1f - queueSheetState.progress.coerceIn(0f, 1f)) *
-                                queuePanelSlidePx *
-                                queueSlideDirection
-                        }
-                    }
-
-            if (isFullscreen) {
-                FullscreenPlayerContent(
-                    canControlPlayback = !isListenTogetherGuest,
-                    backHandlerEnabled = isPlayerBackHandlerEnabled,
-                    viewModel = viewModel,
-                    currentSong = currentSong,
+        CompositionLocalProvider(LocalPlayerPositionActive provides activePosition) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                RhythmPlayerBackdrop(
+                    artworkUrl = currentSong?.displayThumbnail,
+                    accentColor = colors.accentColor,
+                    gradientColors = uiState.gradientColors,
+                    baseColor = colors.baseSurfaceColor,
                     isPlaying = isPlaying,
-                    duration = duration,
-                    isLiked = uiState.isLiked,
-                    uiState = uiState,
-                    textBackgroundColor = colors.textColor,
-                    showVideoSurface = shouldPresentMusicVideo,
-                    onNavigateToArtist = playerActions.onNavigateToArtist,
-                    onToggleLike = viewModel::toggleLike,
-                    onShareSong = { viewModel.shareSong() },
-                    onAltShareSong = { onCopied -> if (viewModel.copySongLink() != null) onCopied() },
-                    onToggleFullscreen = viewModel::toggleFullscreen,
-                    onShowPlayerMenu = { showPlayerMenu = true },
-                    onShowSleepTimer = { showSleepTimerDialog = true },
-                    onOpenCast = openCastDialog,
-                    isCasting = castState.isConnected,
-                    isBuffering = castState.isBuffering,
-                )
-            } else if (playerType == PlayerType.VINTAGE) {
-                RhythmMaterialPlayerScreen(
-                    viewModel = viewModel,
-                    uiState = uiState,
-                    platform = platform,
-                    bottomSheetState = bottomSheetState,
-                    progressController = progressController,
-                    colors = colors,
-                    isPlaying = isPlaying,
-                    isBuffering = isPlaybackLoading || castState.isBuffering,
-                    isListenTogetherGuest = isListenTogetherGuest,
-                    isCastingOrConnected = isCastingOrConnected,
-                    showVideoButton = showVideoButton,
-                    isVideoModeActive = isVideoModeActive,
-                    isVideoModeResolving = isVideoModeResolving,
-                    showVideoSurface = showVideoSurface,
-                    canvasSelection = canvasSelection,
-                    artworkCrossfade = artworkCrossfade,
-                    seekFeedback = seekFeedback,
-                    seekFeedbackVisible = seekFeedbackVisible,
-                    sleepTimerState = sleepTimerState,
-                    showLyricsOffsetEditor = showLyricsOffsetEditor,
-                    landscapeQueueVisible = landscapeQueueVisible,
-                    queuePanelWidth = queuePanelWidth,
-                    active = activeContent,
-                    positionActive = activePosition,
-                    actions = playerActions,
-                    modifier = contentModifier,
-                    overridePlayIcon = overridePlayIcon,
-                    overridePlayLabel = overridePlayLabel,
-                )
-            } else {
-                RhythmExpressivePlayerScreen(
-                    viewModel = viewModel,
-                    uiState = uiState,
-                    platform = platform,
-                    bottomSheetState = bottomSheetState,
-                    progressController = progressController,
-                    colors = colors,
-                    isPlaying = isPlaying,
-                    isBuffering = isPlaybackLoading || castState.isBuffering,
-                    isListenTogetherGuest = isListenTogetherGuest,
-                    isCastingOrConnected = isCastingOrConnected,
-                    showVideoButton = showVideoButton,
-                    isVideoModeActive = isVideoModeActive,
-                    isVideoModeResolving = isVideoModeResolving,
-                    showVideoSurface = showVideoSurface,
-                    canvasSelection = canvasSelection,
-                    artworkCrossfade = artworkCrossfade,
-                    seekFeedback = seekFeedback,
-                    seekFeedbackVisible = seekFeedbackVisible,
-                    sleepTimerState = sleepTimerState,
-                    showLyricsOffsetEditor = showLyricsOffsetEditor,
-                    landscapeQueueVisible = landscapeQueueVisible,
-                    queuePanelWidth = queuePanelWidth,
-                    active = activeContent,
-                    positionActive = activePosition,
-                    actions = playerActions,
-                    modifier = contentModifier,
-                    overridePlayIcon = overridePlayIcon,
-                    overridePlayLabel = overridePlayLabel,
-                )
-            }
-
-            if (isReconnecting) {
-                Text(
-                    text = stringResource(Res.string.playback_reconnecting),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.textColor,
-                    modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
-                )
-            }
-
-            if (!isFullscreen && !isLandscapeTwoPane) {
-                BottomSheet(
-                    state = queueSheetState,
-                    backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
-                    predictiveBack = true,
-                    contentAlpha = { 1f },
-                    isDraggableWhenCollapsed = false,
-                    collapsedContent = {},
-                ) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize().blockInput(!queueOpen),
-                        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ) {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .size(width = 36.dp, height = 4.dp)
-                                            .clip(CircleShape)
-                                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                    isVisible = contentState.isVisible && !isFullscreen,
+                    isActive = activeContent,
+                    isLyricsVisible = uiState.isLyricsVisible,
+                    isVideoSurfaceVisible = showVideoSurface,
+                    isHorizontalLayout = isLandscapeTwoPane,
+                    canvasOverlay =
+                        canvasSelection.takeIf { isCanvasBackdropVisible }?.let { selection ->
+                            {
+                                platform.AnimatedCoverVideo(
+                                    url = selection.url,
+                                    headers =
+                                        selection.video
+                                            ?.resource
+                                            ?.headers
+                                            .orEmpty(),
+                                    playbackResource = selection.video?.resource,
+                                    cacheKey = selection.cacheKey,
+                                    videoBytes = selection.video?.videoBytes,
+                                    clips = selection.video?.clips.orEmpty(),
+                                    playing = activeContent && isPlaying,
+                                    onError = { playerActions.onRetryCanvas(selection.songId, selection.url) },
+                                    onReadyChanged = null,
+                                    onFrame = null,
+                                    modifier = Modifier.fillMaxSize(),
                                 )
                             }
-                            if (contentState.isVisible && queueOpen) {
-                                QueueScreen(
-                                    session = queueSession,
-                                    viewModel = viewModel,
-                                    onClose = { queueSheetState.collapseSoft() },
-                                    onShowSleepTimer = { showSleepTimerDialog = true },
-                                    onNavigateToAlbum = { albumId ->
-                                        queueSheetState.collapseSoft()
-                                        playerActions.onNavigateToAlbum(albumId)
-                                    },
-                                    onNavigateToArtist = { artistId ->
-                                        queueSheetState.collapseSoft()
-                                        playerActions.onNavigateToArtist(artistId)
-                                    },
-                                    onNavigateToListenTogether = {
-                                        queueSheetState.collapseSoft()
-                                        onClose()
-                                        onNavigateToListenTogether()
-                                    },
-                                    modifier = Modifier.fillMaxWidth().weight(1f),
-                                    nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                    backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
-                                    handleDismissalBack = false,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+                        },
+                    modifier = Modifier.graphicsLayer { alpha = if (queueCoversPlayer) 0f else 1f },
+                )
 
-            if (!isFullscreen && isLandscapeTwoPane) {
-                Box(
+                val contentModifier =
                     Modifier
-                        .align(Alignment.CenterEnd)
-                        .width(queuePanelWidth)
-                        .fillMaxHeight()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)),
-                ) {
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = if (queueCoversPlayer) 0f else 1f
+                            if (landscapeQueueVisible) {
+                                translationX =
+                                    (1f - queueSheetState.progress.coerceIn(0f, 1f)) *
+                                    queuePanelSlidePx *
+                                    queueSlideDirection
+                            }
+                        }
+
+                if (isFullscreen) {
+                    FullscreenPlayerContent(
+                        canControlPlayback = !isListenTogetherGuest,
+                        backHandlerEnabled = isPlayerBackHandlerEnabled,
+                        viewModel = viewModel,
+                        currentSong = currentSong,
+                        isPlaying = isPlaying,
+                        duration = duration,
+                        isLiked = uiState.isLiked,
+                        uiState = uiState,
+                        textBackgroundColor = colors.textColor,
+                        showVideoSurface = shouldPresentMusicVideo,
+                        onNavigateToArtist = playerActions.onNavigateToArtist,
+                        onToggleLike = viewModel::toggleLike,
+                        onShareSong = { viewModel.shareSong() },
+                        onAltShareSong = { onCopied -> if (viewModel.copySongLink() != null) onCopied() },
+                        onToggleFullscreen = viewModel::toggleFullscreen,
+                        onShowPlayerMenu = { showPlayerMenu = true },
+                        onShowSleepTimer = { showSleepTimerDialog = true },
+                        onOpenCast = openCastDialog,
+                        isCasting = castState.isConnected,
+                        isBuffering = castState.isBuffering,
+                    )
+                } else if (playerType == PlayerType.VINTAGE) {
+                    RhythmMaterialPlayerScreen(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        platform = platform,
+                        bottomSheetState = bottomSheetState,
+                        progressController = progressController,
+                        colors = colors,
+                        isPlaying = isPlaying,
+                        isBuffering = isPlaybackLoading || castState.isBuffering,
+                        isListenTogetherGuest = isListenTogetherGuest,
+                        isCastingOrConnected = isCastingOrConnected,
+                        showVideoButton = showVideoButton,
+                        isVideoModeActive = isVideoModeActive,
+                        isVideoModeResolving = isVideoModeResolving,
+                        showVideoSurface = showVideoSurface,
+                        canvasSelection = canvasSelection,
+                        artworkCrossfade = artworkCrossfade,
+                        seekFeedback = seekFeedback,
+                        seekFeedbackVisible = seekFeedbackVisible,
+                        sleepTimerState = sleepTimerState,
+                        showLyricsOffsetEditor = showLyricsOffsetEditor,
+                        landscapeQueueVisible = landscapeQueueVisible,
+                        queuePanelWidth = queuePanelWidth,
+                        active = activeContent,
+                        positionActive = activePosition,
+                        actions = playerActions,
+                        modifier = contentModifier,
+                        overridePlayIcon = overridePlayIcon,
+                        overridePlayLabel = overridePlayLabel,
+                    )
+                } else {
+                    RhythmExpressivePlayerScreen(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        platform = platform,
+                        bottomSheetState = bottomSheetState,
+                        progressController = progressController,
+                        colors = colors,
+                        isPlaying = isPlaying,
+                        isBuffering = isPlaybackLoading || castState.isBuffering,
+                        isListenTogetherGuest = isListenTogetherGuest,
+                        isCastingOrConnected = isCastingOrConnected,
+                        showVideoButton = showVideoButton,
+                        isVideoModeActive = isVideoModeActive,
+                        isVideoModeResolving = isVideoModeResolving,
+                        showVideoSurface = showVideoSurface,
+                        canvasSelection = canvasSelection,
+                        artworkCrossfade = artworkCrossfade,
+                        seekFeedback = seekFeedback,
+                        seekFeedbackVisible = seekFeedbackVisible,
+                        sleepTimerState = sleepTimerState,
+                        showLyricsOffsetEditor = showLyricsOffsetEditor,
+                        landscapeQueueVisible = landscapeQueueVisible,
+                        queuePanelWidth = queuePanelWidth,
+                        active = activeContent,
+                        positionActive = activePosition,
+                        actions = playerActions,
+                        modifier = contentModifier,
+                        overridePlayIcon = overridePlayIcon,
+                        overridePlayLabel = overridePlayLabel,
+                    )
+                }
+
+                if (isReconnecting) {
+                    Text(
+                        text = stringResource(Res.string.playback_reconnecting),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textColor,
+                        modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
+                    )
+                }
+
+                if (!isFullscreen && !isLandscapeTwoPane) {
                     BottomSheet(
                         state = queueSheetState,
-                        backHandlerEnabled = isPlayerBackHandlerEnabled && landscapeQueueVisible,
+                        backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
                         predictiveBack = true,
-                        isDraggableWhenCollapsed = false,
                         contentAlpha = { 1f },
+                        isDraggableWhenCollapsed = false,
                         collapsedContent = {},
                     ) {
                         Surface(
-                            modifier = Modifier.fillMaxSize().blockInput(queueSheetState.isCollapsed),
-                            shape = MaterialTheme.shapes.extraLarge,
+                            modifier = Modifier.fillMaxSize().blockInput(!queueOpen),
+                            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Column(modifier = Modifier.fillMaxSize()) {
@@ -770,7 +721,7 @@ fun RhythmFullPlayerHost(
                                                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
                                     )
                                 }
-                                if (contentState.isVisible && landscapeQueueVisible) {
+                                if (contentState.isVisible && queueOpen) {
                                     QueueScreen(
                                         session = queueSession,
                                         viewModel = viewModel,
@@ -791,7 +742,7 @@ fun RhythmFullPlayerHost(
                                         },
                                         modifier = Modifier.fillMaxWidth().weight(1f),
                                         nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
-                                        backHandlerEnabled = isPlayerBackHandlerEnabled && landscapeQueueVisible,
+                                        backHandlerEnabled = isPlayerBackHandlerEnabled && queueHandlesBack,
                                         handleDismissalBack = false,
                                     )
                                 }
@@ -799,96 +750,161 @@ fun RhythmFullPlayerHost(
                         }
                     }
                 }
-            }
 
-            if (showDeviceConnectSheet) {
-                platform.DeviceConnectSheet(
-                    onDismiss = { showDeviceConnectSheet = false },
-                    onNavigateToIntegrations = {
-                        showDeviceConnectSheet = false
-                        onClose()
-                        onNavigateToIntegrations()
-                    },
-                )
-            }
-
-            if (showEqualizerSheet) {
-                EqualizerDialog(
-                    onDismiss = { showEqualizerSheet = false },
-                    rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                    onOpenSystemEqualizer = {
-                        if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
-                                systemEqualizerLauncher.launch(it)
-                            }
+                if (!isFullscreen && isLandscapeTwoPane) {
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .width(queuePanelWidth)
+                            .fillMaxHeight()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)),
+                    ) {
+                        BottomSheet(
+                            state = queueSheetState,
+                            backHandlerEnabled = isPlayerBackHandlerEnabled && landscapeQueueVisible,
+                            predictiveBack = true,
+                            isDraggableWhenCollapsed = false,
+                            contentAlpha = { 1f },
+                            collapsedContent = {},
                         ) {
-                            Toast.makeText(context, systemEqualizerUnavailable, Toast.LENGTH_SHORT).show()
+                            Surface(
+                                modifier = Modifier.fillMaxSize().blockInput(queueSheetState.isCollapsed),
+                                shape = MaterialTheme.shapes.extraLarge,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(width = 36.dp, height = 4.dp)
+                                                    .clip(CircleShape)
+                                                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
+                                        )
+                                    }
+                                    if (contentState.isVisible && landscapeQueueVisible) {
+                                        QueueScreen(
+                                            session = queueSession,
+                                            viewModel = viewModel,
+                                            onClose = { queueSheetState.collapseSoft() },
+                                            onShowSleepTimer = { showSleepTimerDialog = true },
+                                            onNavigateToAlbum = { albumId ->
+                                                queueSheetState.collapseSoft()
+                                                playerActions.onNavigateToAlbum(albumId)
+                                            },
+                                            onNavigateToArtist = { artistId ->
+                                                queueSheetState.collapseSoft()
+                                                playerActions.onNavigateToArtist(artistId)
+                                            },
+                                            onNavigateToListenTogether = {
+                                                queueSheetState.collapseSoft()
+                                                onClose()
+                                                onNavigateToListenTogether()
+                                            },
+                                            modifier = Modifier.fillMaxWidth().weight(1f),
+                                            nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
+                                            backHandlerEnabled = isPlayerBackHandlerEnabled && landscapeQueueVisible,
+                                            handleDismissalBack = false,
+                                        )
+                                    }
+                                }
+                            }
                         }
-                    },
-                    metroEqContent = { close, searchAutoEq ->
-                        MetroEqSheet(
-                            onDismiss = close,
-                            varispeed = Settings.shared.varispeed,
-                            rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                            initialAutoEqSearch = searchAutoEq,
-                        ) { onBack ->
-                            TempoPitchControls(
-                                speed = playbackSpeed,
-                                pitch = playbackPitch,
-                                onSpeedChange = { speed -> playerSession?.setPlaybackSpeed(speed) },
-                                onPitchChange = { pitch -> playerConnection?.setPlaybackPitch(pitch) },
-                                speedEnabled = !isListenTogetherGuest,
+                    }
+                }
+
+                if (showDeviceConnectSheet) {
+                    platform.DeviceConnectSheet(
+                        onDismiss = { showDeviceConnectSheet = false },
+                        onNavigateToIntegrations = {
+                            showDeviceConnectSheet = false
+                            onClose()
+                            onNavigateToIntegrations()
+                        },
+                    )
+                }
+
+                if (showEqualizerSheet) {
+                    EqualizerDialog(
+                        onDismiss = { showEqualizerSheet = false },
+                        rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+                        onOpenSystemEqualizer = {
+                            if (!launchSystemEqualizer(context, playerConnection?.audioSessionId ?: 0) {
+                                    systemEqualizerLauncher.launch(it)
+                                }
+                            ) {
+                                Toast.makeText(context, systemEqualizerUnavailable, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        metroEqContent = { close, searchAutoEq ->
+                            MetroEqSheet(
+                                onDismiss = close,
                                 varispeed = Settings.shared.varispeed,
-                                onDone = onBack,
-                            )
-                        }
-                    },
-                )
-            }
+                                rememberProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+                                initialAutoEqSearch = searchAutoEq,
+                            ) { onBack ->
+                                TempoPitchControls(
+                                    speed = playbackSpeed,
+                                    pitch = playbackPitch,
+                                    onSpeedChange = { speed -> playerSession?.setPlaybackSpeed(speed) },
+                                    onPitchChange = { pitch -> playerConnection?.setPlaybackPitch(pitch) },
+                                    speedEnabled = !isListenTogetherGuest,
+                                    varispeed = Settings.shared.varispeed,
+                                    onDone = onBack,
+                                )
+                            }
+                        },
+                    )
+                }
 
-            PopupVisibility(visible = showPlayerMenu) {
-                platform.PlayerMenu(
-                    viewModel = viewModel,
-                    onDismiss = { showPlayerMenu = false },
-                    onNavigateToAlbum = playerActions.onNavigateToAlbum,
-                    onNavigateToArtist = playerActions.onNavigateToArtist,
-                    onNavigateToListenTogether = {
-                        showPlayerMenu = false
-                        onClose()
-                        onNavigateToListenTogether()
-                    },
-                    onShowSongDetails = {
-                        showPlayerMenu = false
-                        showSongDetails = true
-                    },
-                    extraActions = landscapeMenuActions,
-                )
-            }
+                PopupVisibility(visible = showPlayerMenu) {
+                    platform.PlayerMenu(
+                        viewModel = viewModel,
+                        onDismiss = { showPlayerMenu = false },
+                        onNavigateToAlbum = playerActions.onNavigateToAlbum,
+                        onNavigateToArtist = playerActions.onNavigateToArtist,
+                        onNavigateToListenTogether = {
+                            showPlayerMenu = false
+                            onClose()
+                            onNavigateToListenTogether()
+                        },
+                        onShowSongDetails = {
+                            showPlayerMenu = false
+                            showSongDetails = true
+                        },
+                        extraActions = landscapeMenuActions,
+                    )
+                }
 
-            PopupVisibility(visible = showSongDetails) {
-                platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
-            }
+                PopupVisibility(visible = showSongDetails) {
+                    platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
+                }
 
-            PopupVisibility(visible = showSleepTimerDialog) {
-                SleepTimerDialog(
-                    state = sleepTimerState,
-                    onDismiss = { showSleepTimerDialog = false },
-                    onStart = { durationMs, fadeOut, finishCurrentSong ->
-                        playerSession?.startSleepTimer(durationMs, fadeOut, finishCurrentSong)
-                    },
-                    onStopAfterCurrentSong = { fadeOut -> playerSession?.stopAfterCurrentSong(fadeOut) },
-                    onCancelTimer = { playerSession?.cancelSleepTimer() },
-                )
-            }
+                PopupVisibility(visible = showSleepTimerDialog) {
+                    SleepTimerDialog(
+                        state = sleepTimerState,
+                        onDismiss = { showSleepTimerDialog = false },
+                        onStart = { durationMs, fadeOut, finishCurrentSong ->
+                            playerSession?.startSleepTimer(durationMs, fadeOut, finishCurrentSong)
+                        },
+                        onStopAfterCurrentSong = { fadeOut -> playerSession?.stopAfterCurrentSong(fadeOut) },
+                        onCancelTimer = { playerSession?.cancelSleepTimer() },
+                    )
+                }
 
-            PopupVisibility(visible = showLyricsMenu) {
-                platform.LyricsMenu(
-                    viewModel = viewModel,
-                    onDismiss = { showLyricsMenu = false },
-                    onShowLyricsOffset = {
-                        showLyricsMenu = false
-                        showLyricsOffsetEditor = true
-                    },
-                )
+                PopupVisibility(visible = showLyricsMenu) {
+                    platform.LyricsMenu(
+                        viewModel = viewModel,
+                        onDismiss = { showLyricsMenu = false },
+                        onShowLyricsOffset = {
+                            showLyricsMenu = false
+                            showLyricsOffsetEditor = true
+                        },
+                    )
+                }
             }
         }
     }

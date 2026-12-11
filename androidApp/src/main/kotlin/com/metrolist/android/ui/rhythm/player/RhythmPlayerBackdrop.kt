@@ -29,9 +29,17 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +52,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
@@ -282,6 +291,30 @@ fun RhythmPlayerBackdrop(
                     visible = true,
                     foregroundColor = if (isLightSurface && !ambientRequested && !agslRequested) Color.Black else Color.White,
                 )
+            }
+
+            if (!isLightSurface || canvasOverlay != null || (isVideoSurfaceVisible && isLyricsVisible)) {
+                val statusBarTop =
+                    WindowInsets.statusBars
+                        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Top))
+                        .asPaddingValues()
+                        .calculateTopPadding()
+                if (statusBarTop > 0.dp) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(statusBarTop + 20.dp)
+                                .align(Alignment.TopCenter)
+                                .background(
+                                    Brush.verticalGradient(
+                                        0.0f to Color.Black.copy(alpha = 0.42f),
+                                        0.62f to Color.Black.copy(alpha = 0.20f),
+                                        1.0f to Color.Transparent,
+                                    ),
+                                ),
+                    )
+                }
             }
         }
     }

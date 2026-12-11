@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -174,74 +175,86 @@ fun LyricsSettingsPreview(
     val providerText = displayedProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }.orEmpty()
     val loadingText = stringResource(Res.string.loading)
     Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column {
-            Text(stringResource(Res.string.preview), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp))
-            when {
-                !useCurrentLyrics && loading -> {
-                    Column(
-                        Modifier.fillMaxSize().padding(24.dp).semantics { contentDescription = loadingText },
-                        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
-                    ) {
-                        repeat(3) { index ->
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(if (index == 1) 0.6f else 0.85f)
-                                    .height(24.dp)
-                                    .clip(MaterialTheme.shapes.small)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                            )
+        BoxWithConstraints {
+            val contentModifier =
+                if (constraints.hasBoundedHeight) {
+                    Modifier.fillMaxSize()
+                } else {
+                    Modifier.fillMaxWidth().height(300.dp)
+                }
+            Column(modifier = contentModifier) {
+                Text(stringResource(Res.string.preview), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(16.dp))
+                when {
+                    !useCurrentLyrics && loading -> {
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(24.dp)
+                                .semantics { contentDescription = loadingText },
+                            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+                        ) {
+                            repeat(3) { index ->
+                                Box(
+                                    Modifier
+                                        .fillMaxWidth(if (index == 1) 0.6f else 0.85f)
+                                        .height(24.dp)
+                                        .clip(MaterialTheme.shapes.small)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                                )
+                            }
                         }
                     }
-                }
 
-                !useCurrentLyrics && result == null -> {
-                    Column(
-                        Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(noLyrics)
-                        TextButton(onClick = { attempt++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                    !useCurrentLyrics && result == null -> {
+                        Column(
+                            Modifier.weight(1f).fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(noLyrics)
+                            TextButton(onClick = { attempt++ }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                        }
                     }
-                }
 
-                else -> {
-                    key(
-                        Settings.shared.lyricsAutoScroll,
-                        Settings.shared.lyricsNeutralColor,
-                        Settings.shared.lyricsAnimationStyle,
-                        if (useCurrentLyrics) songId else LYRICS_PREVIEW_VIDEO_ID,
-                    ) {
-                        LyricsView(
-                            noLyricsText = noLyrics,
-                            autoScrollText = autoScroll,
-                            lyricsProvidedBy = { providerText },
-                            lyrics = if (useCurrentLyrics) currentLyrics else lyrics,
-                            agents = if (useCurrentLyrics) currentAgents else document?.agents.orEmpty(),
-                            songwriters = if (useCurrentLyrics) currentSongwriters else document?.song?.songwriters.orEmpty(),
-                            provider = displayedProvider,
-                            currentPosition = position,
-                            currentPositionFlow = if (useCurrentLyrics) currentPosition else null,
-                            positionReader = if (useCurrentLyrics) positionReader else null,
-                            playbackSpeed = if (useCurrentLyrics) playbackSpeed else 1f,
-                            timingOffsetMs = if (useCurrentLyrics) timingOffsetMs else 0,
-                            isPlaying = if (useCurrentLyrics) isPlaying else previewPlaying,
-                            isCasting = useCurrentLyrics && isCasting,
-                            isBuffering = useCurrentLyrics && isBuffering,
-                            isVisible = lifecycleState == Lifecycle.State.RESUMED,
-                            lyricsRetimed = useCurrentLyrics && lyricsRetimed,
-                            onSeek = { positionMs, source ->
-                                if (useCurrentLyrics) {
-                                    if (Settings.shared.lyricsClickToSeek) onSeek(positionMs, source)
-                                } else {
-                                    seekPosition = positionMs
-                                }
-                            },
-                            textColor = MaterialTheme.colorScheme.onSurface,
-                            songId = if (useCurrentLyrics) songId else LYRICS_PREVIEW_VIDEO_ID,
-                            modifier = Modifier.fillMaxSize(),
-                            isLiquidBackground = false,
-                        )
+                    else -> {
+                        key(
+                            Settings.shared.lyricsAutoScroll,
+                            Settings.shared.lyricsNeutralColor,
+                            Settings.shared.lyricsAnimationStyle,
+                            if (useCurrentLyrics) songId else LYRICS_PREVIEW_VIDEO_ID,
+                        ) {
+                            LyricsView(
+                                noLyricsText = noLyrics,
+                                autoScrollText = autoScroll,
+                                lyricsProvidedBy = { providerText },
+                                lyrics = if (useCurrentLyrics) currentLyrics else lyrics,
+                                agents = if (useCurrentLyrics) currentAgents else document?.agents.orEmpty(),
+                                songwriters = if (useCurrentLyrics) currentSongwriters else document?.song?.songwriters.orEmpty(),
+                                provider = displayedProvider,
+                                currentPosition = position,
+                                currentPositionFlow = if (useCurrentLyrics) currentPosition else null,
+                                positionReader = if (useCurrentLyrics) positionReader else null,
+                                playbackSpeed = if (useCurrentLyrics) playbackSpeed else 1f,
+                                timingOffsetMs = if (useCurrentLyrics) timingOffsetMs else 0,
+                                isPlaying = if (useCurrentLyrics) isPlaying else previewPlaying,
+                                isCasting = useCurrentLyrics && isCasting,
+                                isBuffering = useCurrentLyrics && isBuffering,
+                                isVisible = lifecycleState == Lifecycle.State.RESUMED,
+                                lyricsRetimed = useCurrentLyrics && lyricsRetimed,
+                                onSeek = { positionMs, source ->
+                                    if (useCurrentLyrics) {
+                                        if (Settings.shared.lyricsClickToSeek) onSeek(positionMs, source)
+                                    } else {
+                                        seekPosition = positionMs
+                                    }
+                                },
+                                textColor = MaterialTheme.colorScheme.onSurface,
+                                songId = if (useCurrentLyrics) songId else LYRICS_PREVIEW_VIDEO_ID,
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                isLiquidBackground = false,
+                            )
+                        }
                     }
                 }
             }

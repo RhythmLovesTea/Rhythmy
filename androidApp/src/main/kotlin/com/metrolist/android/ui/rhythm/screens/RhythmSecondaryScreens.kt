@@ -236,8 +236,10 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.isPullToRefreshSupported
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -305,9 +307,9 @@ fun RhythmPodcastScreen(
 
     val episodes =
         remember(page?.episodes, searchQuery) {
-            val term = searchQuery.trim()
+            val term = searchQuery.trim().normalizeForSearch()
             page?.episodes.orEmpty().let { all ->
-                if (term.isEmpty()) all else all.filter { it.title.contains(term, ignoreCase = true) }
+                if (term.isEmpty()) all else all.filter { it.title.containsNormalized(term) }
             }
         }
     LaunchedEffect(searchQuery.isNotBlank(), page?.continuation, isLoading, error) {

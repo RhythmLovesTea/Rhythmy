@@ -421,17 +421,13 @@ fun RhythmExpressivePlayerScreen(
                             ),
                     verticalArrangement = Arrangement.Bottom,
                 ) {
-                    if (!uiState.isLyricsExpanded || !isTablet) {
-                        stageContent(
-                            if (scrollsPortrait) {
-                                Modifier.fillMaxWidth().height(260.dp)
-                            } else {
-                                Modifier.fillMaxWidth().weight(1f)
-                            },
-                        )
-                    } else {
-                        stageContent(Modifier.fillMaxWidth().weight(1f))
-                    }
+                    stageContent(
+                        if (scrollsPortrait) {
+                            Modifier.fillMaxWidth().height(260.dp)
+                        } else {
+                            Modifier.fillMaxWidth().weight(1f)
+                        },
+                    )
 
                     AnimatedVisibility(
                         visible = controlsVisible,

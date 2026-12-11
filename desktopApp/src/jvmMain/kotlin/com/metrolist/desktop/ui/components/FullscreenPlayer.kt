@@ -72,6 +72,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
@@ -97,6 +98,7 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -230,6 +232,7 @@ fun FullscreenPlayerView(
             modifier = Modifier.fillMaxSize().windowInsetsPadding(captionInsets),
         ) {
             val availableWidth = maxWidth
+            val windowSize = LocalWindowInfo.current.containerSize
             val preferredWidth =
                 when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
                     AdaptiveWidthBreakpoint.COMPACT -> 320.dp
@@ -257,17 +260,22 @@ fun FullscreenPlayerView(
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
             ) {
-                val isWide = maxWidth >= 760.dp
+                // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
+                val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
 
                 val content = @Composable {
-                    FullscreenContentLayout(
-                        currentTrack = currentTrack,
-                        isPlaying = isPlaying,
-                        availableHeight = maxHeight,
-                        isWide = isWide,
-                        toggleWindowFullscreen = toggleFullscreen,
-                        closeExpandedPlayer = ::closeExpandedPlayer,
-                    )
+                    // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
+                    PlayerControlColors(darkBackdrop = iconTint.luminance() > 0.5f) {
+                        FullscreenContentLayout(
+                            currentTrack = currentTrack,
+                            isPlaying = isPlaying,
+                            availableHeight = maxHeight,
+                            isWide = isWide,
+                            toggleWindowFullscreen = toggleFullscreen,
+                            closeExpandedPlayer = ::closeExpandedPlayer,
+                            iconTint = iconTint,
+                        )
+                    }
                 }
 
                 val closeButton = @Composable {

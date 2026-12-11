@@ -424,45 +424,65 @@ fun rememberRhythmPlayerColors(
         } else {
             palette.surfaceContainerLow
         }
+    val isLightBaseSurface = baseSurfaceColor.luminance() >= 0.5f
+    val useMonochromeControls = !isDarkBackdrop && settings.monochromePlayerControls
+    val monochromeForeground = if (isLightBaseSurface) Color(0xFF141418) else Color.White
+    val monochromeInverse = if (isLightBaseSurface) Color.White else Color(0xFF141418)
 
     val primaryContainer =
-        if (isDarkBackdrop) {
-            lerp(palette.primaryContainer, extractedAccent, 0.35f).copy(alpha = 0.94f)
-        } else {
-            palette.primaryContainer
+        when {
+            isDarkBackdrop -> lerp(palette.primaryContainer, extractedAccent, 0.35f).copy(alpha = 0.94f)
+            useMonochromeControls -> monochromeForeground
+            else -> palette.primaryContainer
         }
     val primaryContent =
         if (primaryContainer.luminance() > 0.55f) Color(0xFF141418) else Color.White
 
     val secondaryContainer =
-        if (isDarkBackdrop) {
-            Color.White.copy(alpha = 0.16f)
-        } else {
-            palette.secondaryContainer
+        when {
+            isDarkBackdrop -> Color.White.copy(alpha = 0.16f)
+            useMonochromeControls -> monochromeForeground.copy(alpha = 0.10f)
+            else -> palette.secondaryContainer
         }
     val secondaryContent =
-        if (isDarkBackdrop) Color.White else palette.onSecondaryContainer
+        when {
+            isDarkBackdrop -> Color.White
+            useMonochromeControls -> monochromeForeground
+            else -> palette.onSecondaryContainer
+        }
 
     val actionContainer =
-        if (isDarkBackdrop) {
-            Color.White.copy(alpha = 0.14f)
-        } else {
-            palette.surfaceContainerHighest
+        when {
+            isDarkBackdrop -> Color.White.copy(alpha = 0.14f)
+            useMonochromeControls -> monochromeForeground.copy(alpha = 0.10f)
+            else -> palette.surfaceContainerHighest
         }
     val actionContent =
-        if (isDarkBackdrop) Color.White else palette.onSurfaceVariant
+        when {
+            isDarkBackdrop -> Color.White
+            useMonochromeControls -> monochromeForeground
+            else -> palette.onSurfaceVariant
+        }
 
     val activeActionContainer =
-        if (isDarkBackdrop) {
-            Color.White.copy(alpha = 0.90f)
-        } else {
-            palette.primaryContainer
+        when {
+            isDarkBackdrop -> Color.White.copy(alpha = 0.90f)
+            useMonochromeControls -> monochromeForeground
+            else -> palette.primaryContainer
         }
     val activeActionContent =
-        if (isDarkBackdrop) Color(0xFF141418) else palette.onPrimaryContainer
+        when {
+            isDarkBackdrop -> Color(0xFF141418)
+            useMonochromeControls -> monochromeInverse
+            else -> palette.onPrimaryContainer
+        }
 
     val progressActive =
-        if (isDarkBackdrop) Color.White else palette.primary
+        when {
+            isDarkBackdrop -> Color.White
+            useMonochromeControls -> monochromeForeground
+            else -> palette.primary
+        }
     val progressTrack =
         if (isDarkBackdrop) Color.White.copy(alpha = 0.24f) else palette.onSurface.copy(alpha = 0.18f)
 
@@ -481,7 +501,7 @@ fun rememberRhythmPlayerColors(
         activeActionContent = activeActionContent,
         progressActive = progressActive,
         progressTrack = progressTrack,
-        lightStatusBars = if (isDarkBackdrop) true else !isLightSurface,
+        lightStatusBars = !isDarkBackdrop && !(isVideoSurfaceVisible && isLyricsVisible) && isLightBaseSurface,
     )
 }
 

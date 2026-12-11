@@ -38,6 +38,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -113,6 +114,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.player.LocalPlayerPositionActive
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.launch
@@ -930,14 +932,16 @@ private fun RhythmMiniPlayerArtwork(
         contentAlignment = Alignment.Center,
     ) {
         if (showVideo && videoPlayer != null) {
-            MusicVideoSurface(
-                player = videoPlayer,
-                artworkUrl = song.previewThumbnailUrl,
-                modifier = Modifier.fillMaxSize(),
-                cornerRadius = 0.dp,
-                fillContainer = true,
-                showControls = false,
-            )
+            CompositionLocalProvider(LocalPlayerPositionActive provides active) {
+                MusicVideoSurface(
+                    player = videoPlayer,
+                    artworkUrl = song.previewThumbnailUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    cornerRadius = 0.dp,
+                    fillContainer = true,
+                    showControls = false,
+                )
+            }
         } else {
             AnimatedContent(
                 targetState = song,

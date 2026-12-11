@@ -51,9 +51,13 @@ If the server does not answer a tracked ping for 45 seconds, reconnect through t
 
 ## Integration setting
 
+Custom server addresses require `wss://` for public hosts. LAN IP addresses and loopback hosts also accept `ws://` after a warning and explicit confirmation when adding or selecting the server. Plain WebSockets expose room credentials and playback controls to anyone who can inspect or change the network traffic, so use them only on trusted networks. Canceling the warning preserves the entered address. Desktop legacy import preserves custom server entries but does not automatically select an unencrypted server. Invalid addresses keep the add-server dialog open and show an error.
+
 Custom servers have an Edit server details action for a local name and maintainer. Editing these labels leaves the URL, connection and remote server metadata unchanged. Removing the server also removes its saved labels.
 
 The master switch defaults on. Disabling it disconnects, cancels requests/retries and clears the saved room session. It blocks creation, joining, restore and invitation entry. Re-enabling does not rejoin. The Integrations setting remains available.
+
+Server connections open when creating or joining a room, or recovering a saved room session. Opening Listen Together or its settings does not connect. Rejected joins, terminal room errors and kicks close the idle connection and stop pings and retries. Changing servers disconnects and waits for a new Create or Join action. Active rooms retain automatic reconnection.
 
 Settings and server management require the switch but not a username. Creating or joining requires a username. Guest preferences do not change the active host's moderation rules. On Android, guest-lock reads must not construct the manager; [playback binding](android-startup.md#service-binding) happens on demand.
 

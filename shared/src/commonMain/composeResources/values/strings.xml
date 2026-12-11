@@ -174,6 +174,8 @@
     <string name="download_resume_all">Resume all</string>
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
     <string name="download_cancel_all">Cancel all</string>
+    <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
+    <string name="download_cancel_all_confirmation">Cancel all queued downloads? Completed downloads will be kept.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">No downloads in progress</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
@@ -564,10 +566,6 @@
     <string name="clear_image_cache">Clear image cache</string>
     <!-- Translators: Option or section label for max song cache size in the settings. -->
     <string name="max_song_cache_size">Max song cache size</string>
-    <!-- Translators: Switch label in the song cache settings for fetching the whole song as soon as it starts playing. -->
-    <string name="cache_whole_song_while_playing">Cache whole song while playing</string>
-    <!-- Translators: Description beneath the switch that fetches the whole song while it plays. -->
-    <string name="cache_whole_song_while_playing_desc">Fetches the rest of a streamed song right away instead of only buffering ahead. Uses more data.</string>
     <!-- Translators: Imperative action label for clear song cache in the settings. -->
     <string name="clear_song_cache">Clear song cache</string>
     <!-- Translators: Option or section label for location in the storage settings. -->
@@ -769,9 +767,6 @@
     <string name="open_github_profile">Open GitHub profile</string>
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
-    <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Rhythmy's development by supporting the developers behind it. Tap someone to open their support page.</string>
-    <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
     <string name="brand_discord" translatable="false">Discord</string>
@@ -829,7 +824,7 @@
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
-    <string name="discord_paused_details">Paused: %1$s</string>
+    <string name="discord_paused_track" translatable="false">⏸︎ %1$s</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token exchange failed. Try again.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -906,7 +901,7 @@
     <!-- Translators: Option or section label for application about in the settings. -->
     <string name="settings_application_about">Application &amp; about</string>
     <!-- Translators: Heading for open supported links in the settings. -->
-    <string name="settings_open_supported_links_title">Open supported links</string>
+    <string name="settings_open_supported_links_title">Open supported links in Rhythmy</string>
     <!-- Translators: Heading for updates in the settings. -->
     <string name="settings_updates_title">Updates</string>
     <!-- Translators: Supporting text beneath the available option in the settings. -->
@@ -1000,8 +995,8 @@
     <string name="appearance_style">Style</string>
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">App icon</string>
-    <!-- Translators: Option or section label for app icon credit in the Appearance settings. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k on Discord)</string>
+    <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
+    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <string name="material_you" translatable="false">Material You</string>
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
@@ -1354,6 +1349,10 @@
     <string name="android_auto_play_single_song">Selected song only</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
     <string name="android_auto_play_radio">Selected song radio mix</string>
+    <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
+    <string name="android_auto_templates">Driver-focused car screens</string>
+    <!-- Translators: Description of the Android Auto templates switch. -->
+    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">My top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1577,6 +1576,46 @@
     <!-- Translators: Error shown when the ListenBrainz server address is not a web address. -->
     <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
     <string name="scrobble_create_account">Create account</string>
+    <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
+    <string name="scrobbling">Scrobbling</string>
+    <!-- Translators: Label for the selector that picks which scrobbling service the page shows settings for. -->
+    <string name="scrobble_service">Service</string>
+    <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
+    <string name="scrobble_connected_as">Connected as %1$s</string>
+    <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
+    <string name="brand_sonosphere" translatable="false">Sonosphere</string>
+    <!-- Translators: Option or section label for teal.fm in the scrobbling settings. -->
+    <string name="brand_teal" translatable="false">teal.fm</string>
+    <!-- Translators: Supporting text beneath the Sonosphere enable option in the scrobbling settings. -->
+    <string name="sonosphere_enable_description">Submit played tracks to Sonosphere</string>
+    <!-- Translators: Supporting text beneath the now playing option for Sonosphere. -->
+    <string name="sonosphere_now_playing_description">Show the currently playing track on Sonosphere</string>
+    <!-- Translators: Action that opens the Sonosphere connect dialog. -->
+    <string name="sonosphere_connect_token">Connect with a Sonosphere token</string>
+    <!-- Translators: Supporting text for the Sonosphere connect action. "Settings" and "Applications" are pages on the Sonosphere website. -->
+    <string name="sonosphere_connect_description">Create a token on Sonosphere under Settings, Applications</string>
+    <!-- Translators: Heading of the Sonosphere connect dialog. -->
+    <string name="sonosphere_connect_title">Connect Sonosphere</string>
+    <!-- Translators: Label for the Sonosphere token field and the link to the page that creates it. -->
+    <string name="sonosphere_token">Token</string>
+    <!-- Translators: Supporting text beneath the teal.fm enable option. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
+    <string name="teal_enable_description">Save played tracks to your Atmosphere account for teal.fm</string>
+    <!-- Translators: Supporting text beneath the now playing option for teal.fm. -->
+    <string name="teal_now_playing_description">Show the currently playing track on teal.fm</string>
+    <!-- Translators: Action that opens the teal.fm connect dialog. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
+    <string name="teal_connect_account">Connect your Atmosphere account</string>
+    <!-- Translators: Supporting text for the teal.fm connect action. -->
+    <string name="teal_connect_description">Sign in with your handle and an app password</string>
+    <!-- Translators: Heading of the teal.fm connect dialog. -->
+    <string name="teal_connect_title">Connect teal.fm</string>
+    <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
+    <string name="teal_handle">Handle</string>
+    <!-- Translators: Label for the app password field and the link to the page that creates one. -->
+    <string name="teal_app_password">App password</string>
+    <!-- Translators: Notice in the teal.fm connect dialog. -->
+    <string name="teal_public_notice">teal.fm saves your plays in your account, where anyone can see them.</string>
+    <!-- Translators: Error in the teal.fm connect dialog. -->
+    <string name="teal_invalid_credentials">Check your handle and app password</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Rhythmy and try again.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
@@ -1781,6 +1820,8 @@
     <string name="lyrics_providers_loading">Searching lyrics providers…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Rounded rectangle play button</string>
+    <string name="monochrome_player_controls">Monochrome player controls</string>
+    <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colors</string>
     <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
@@ -1844,7 +1885,7 @@
     <!-- Translators: Option or section label for date in the update settings. -->
     <string name="updates_date">Date</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
-    <string name="updates_release_date_age" translatable="false">%1$s · %2$s</string>
+    <string name="updates_release_date_age" translatable="false">%1$s (%2$s)</string>
     <!-- Translators: Option or section label for changelog in the update settings. -->
     <string name="updates_changelog">Changelog</string>
     <!-- Translators: Option or section label for install in the update settings. -->
@@ -3141,6 +3182,8 @@
     <string name="pause_music_when_media_is_muted_desc">Pause playback when the device media volume is muted. The app resumes playback when the volume is restored.</string>
     <string name="resume_on_bluetooth_connect">Resume on Bluetooth connect</string>
     <string name="resume_on_bluetooth_connect_desc">Resume paused playback when a Bluetooth audio device connects while the playback service is running.</string>
+    <string name="replace_system_previous_with_like">Replace Previous with Like</string>
+    <string name="replace_system_previous_with_like_desc">Put Like in the main Android media controls. Previous moves to extra actions and may be hidden on some devices.</string>
     <!-- Translators: Option or section label for keep screen on when player is expanded in the settings. -->
     <string name="keep_screen_on">Keep screen on</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
@@ -3325,6 +3368,9 @@
     <string name="listen_together">Listen Together</string>
     <!-- Translators: Label for server URL in the Listen Together. -->
     <string name="listen_together_server_url">Server URL</string>
+    <string name="listen_together_invalid_server_url">Enter a wss:// address, or a ws:// address on your local network</string>
+    <string name="listen_together_insecure_server_title">Use an unencrypted connection?</string>
+    <string name="listen_together_insecure_server_message">People who can monitor or change traffic on this network can join your room as you and change playback. Use this server only on a network you trust.</string>
     <string name="listen_together_server_name">Server name</string>
     <string name="listen_together_server_maintainer">Maintainer</string>
     <string name="listen_together_location_poland">Poland</string>
@@ -3423,7 +3469,7 @@
 
     <!-- Crash Handler -->
     <!-- Translators: Heading for crash in the crash reporting. -->
-    <string name="crash_title" translatable="false">App crashed</string>
+    <string name="crash_title" translatable="false">Rhythmy Crashed</string>
     <!-- Translators: Supporting text beneath the crash option in the crash reporting. -->
     <string name="crash_description" translatable="false">An unexpected error occurred. Share the crash report to help us fix it.</string>
     <!-- Translators: Imperative action label for share logs in the crash reporting. -->
@@ -5244,6 +5290,7 @@
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Match found</string>
     <string name="recognition_listening_hint">Hold your phone near the music</string>
+    <string name="recognition_listening_internal_hint">Listening to device audio</string>
     <string name="no_recognized_songs_hint">Songs you identify will show up here.</string>
     <string name="recognition_history_earlier">Earlier</string>
     <string name="recognition_no_match_message">We could not identify this song.</string>

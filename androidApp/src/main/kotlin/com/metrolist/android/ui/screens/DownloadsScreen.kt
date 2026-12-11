@@ -66,6 +66,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.download_cancel_all
+import com.metrolist.shared.generated.resources.download_cancel_all_confirmation
 import com.metrolist.shared.generated.resources.download_error_generic
 import com.metrolist.shared.generated.resources.download_error_incomplete
 import com.metrolist.shared.generated.resources.download_error_network
@@ -86,8 +87,10 @@ import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.settings.StorageConfirmationDialog
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -101,6 +104,7 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
     val pauseAllDesc = stringResource(Res.string.download_pause_all)
     val resumeAllDesc = stringResource(Res.string.download_resume_all)
     val cancelAllDesc = stringResource(Res.string.download_cancel_all)
+    var showCancelAllDialog by remember { mutableStateOf(false) }
 
     val headerActions =
         buildList {
@@ -125,7 +129,7 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
             if (visible.isNotEmpty()) {
                 add(
                     RhythmHeaderAction(
-                        onClick = manager::cancelAll,
+                        onClick = { showCancelAllDialog = true },
                         icon = MetrolistIcons.Default.Close,
                         contentDescription = cancelAllDesc,
                     ),
@@ -165,6 +169,19 @@ fun DownloadsScreen(onNavigateBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    PopupVisibility(visible = showCancelAllDialog) {
+        StorageConfirmationDialog(
+            title = stringResource(Res.string.download_cancel_all),
+            message = stringResource(Res.string.download_cancel_all_confirmation),
+            confirmLabel = stringResource(Res.string.download_cancel_all),
+            onDismiss = { showCancelAllDialog = false },
+            onConfirm = {
+                showCancelAllDialog = false
+                manager.cancelAll()
+            },
+        )
     }
 }
 

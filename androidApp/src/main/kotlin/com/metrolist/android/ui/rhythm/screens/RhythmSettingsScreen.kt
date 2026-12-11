@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -105,6 +106,8 @@ import com.metrolist.shared.ui.settings.SettingsUiRegistry
 import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.rememberMetrolistSettingsRegistry
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.stringResource
 
 private sealed interface RhythmSettingsPane {
@@ -301,16 +304,16 @@ private fun SettingsRootPane(
     onOpenPage: (SettingsPageId, String?) -> Unit,
     bottomContentPadding: Dp,
 ) {
-    val trimmedQuery = searchQuery.trim()
+    val trimmedQuery = searchQuery.trim().normalizeForSearch()
     val matchingCustom =
         remember(trimmedQuery, customSearchIndex) {
             if (trimmedQuery.isBlank()) {
                 emptyList()
             } else {
                 customSearchIndex.filter { entry ->
-                    entry.title.contains(trimmedQuery, ignoreCase = true) ||
-                        entry.description.contains(trimmedQuery, ignoreCase = true) ||
-                        entry.groupTitle.contains(trimmedQuery, ignoreCase = true)
+                    entry.title.containsNormalized(trimmedQuery) ||
+                        entry.description.containsNormalized(trimmedQuery) ||
+                        entry.groupTitle.containsNormalized(trimmedQuery)
                 }
             }
         }
@@ -332,18 +335,18 @@ private fun SettingsRootPane(
                     registry.pages.forEach { page ->
                         val terms = if (page.id == SettingsPageId.ABOUT) aboutSearchTerms else page.searchTerms
                         val pageMatch =
-                            page.title.contains(trimmedQuery, ignoreCase = true) ||
-                                page.subtitle?.contains(trimmedQuery, ignoreCase = true) == true ||
-                                terms.any { it.contains(trimmedQuery, ignoreCase = true) }
+                            page.title.containsNormalized(trimmedQuery) ||
+                                page.subtitle?.containsNormalized(trimmedQuery) == true ||
+                                terms.any { it.containsNormalized(trimmedQuery) }
                         if (pageMatch) {
                             add(Triple(page, null as SettingsItemRegistration?, page.subtitle ?: page.title))
                         }
                         page.groups.forEach { group ->
                             group.items.forEach { item ->
                                 val itemMatch =
-                                    item.title.contains(trimmedQuery, ignoreCase = true) ||
-                                        item.description?.contains(trimmedQuery, ignoreCase = true) == true ||
-                                        group.title.contains(trimmedQuery, ignoreCase = true)
+                                    item.title.containsNormalized(trimmedQuery) ||
+                                        item.description?.containsNormalized(trimmedQuery) == true ||
+                                        group.title.containsNormalized(trimmedQuery)
                                 if (itemMatch) {
                                     add(Triple(page, item, "${page.title} • ${group.title}"))
                                 }
@@ -698,212 +701,215 @@ private fun MetrolistRegistryPageContent(
         onBackClick = onBackClick,
         headerActions = actions,
     ) { contentModifier ->
-        LazyColumn(
-            modifier = contentModifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = host.bottomContentPadding + 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (page.id == SettingsPageId.LYRICS) {
-                item(key = "lyrics_preview") {
-                    host.lyricsPreview(Modifier.fillMaxWidth().padding(bottom = 4.dp))
+        BoxWithConstraints(contentModifier.fillMaxSize()) {
+            val previewHeight = minOf(300.dp, maxHeight * 0.4f)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = host.bottomContentPadding + 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (page.id == SettingsPageId.LYRICS) {
+                    item(key = "lyrics_preview") {
+                        host.lyricsPreview(Modifier.fillMaxWidth().padding(bottom = 4.dp).height(previewHeight))
+                    }
                 }
-            }
 
-            page.groups.forEach { group ->
-                item(key = "group_${group.id}") {
-                    val groupPalette = toneToPalette(page.tone)
-                    val customOnly = group.items.all { it.control == SettingsControl.CUSTOM }
-                    if (customOnly) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (group.title.isNotBlank()) {
-                                Text(
-                                    text = group.title,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-                                )
-                            }
-                            group.items.forEach { regItem ->
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(24.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                                ) {
-                                    Box(Modifier.fillMaxWidth().padding(14.dp)) {
-                                        regItem.customContent?.invoke(onSettingsChanged)
+                page.groups.forEach { group ->
+                    item(key = "group_${group.id}") {
+                        val groupPalette = toneToPalette(page.tone)
+                        val customOnly = group.items.all { it.control == SettingsControl.CUSTOM }
+                        if (customOnly) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (group.title.isNotBlank()) {
+                                    Text(
+                                        text = group.title,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                                    )
+                                }
+                                group.items.forEach { regItem ->
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(24.dp),
+                                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                                    ) {
+                                        Box(Modifier.fillMaxWidth().padding(14.dp)) {
+                                            regItem.customContent?.invoke(onSettingsChanged)
+                                        }
                                     }
                                 }
+                                group.footer?.let { footerText ->
+                                    Text(
+                                        text = footerText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                    )
+                                }
                             }
-                            group.footer?.let { footerText ->
-                                Text(
-                                    text = footerText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 4.dp),
-                                )
-                            }
-                        }
-                    } else {
-                        val mappedItems =
-                            group.items.map { regItem ->
-                                val itemEnabled = group.enabled && regItem.enabled
-                                val isHighlighted = regItem.id == highlightItemId
-                                when (regItem.control) {
-                                    SettingsControl.SWITCH,
-                                    SettingsControl.MAIN_SWITCH,
-                                    -> {
-                                        val isChecked = regItem.checked == true
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem),
-                                            trailingContent = {
-                                                RhythmAnimatedSwitch(
-                                                    checked = isChecked,
-                                                    enabled = itemEnabled,
-                                                    onCheckedChange = { checked ->
-                                                        regItem.onCheckedChange?.invoke(checked)
-                                                        onSettingsChanged()
-                                                    },
-                                                )
-                                            },
-                                            onClick = {
-                                                regItem.onCheckedChange?.invoke(!isChecked)
-                                                onSettingsChanged()
-                                            },
-                                        )
-                                    }
-
-                                    SettingsControl.CHOICE -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
-                                            trailingContent = {
-                                                Icon(MetrolistIcons.Filled.ChevronRight, contentDescription = null)
-                                            },
-                                            onClick = { choiceItem = regItem },
-                                        )
-                                    }
-
-                                    SettingsControl.SLIDER -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
-                                            trailingContent = {
-                                                regItem.valueLabel?.let { valueText ->
-                                                    Text(
-                                                        text = valueText,
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        color = MaterialTheme.colorScheme.primary,
+                        } else {
+                            val mappedItems =
+                                group.items.map { regItem ->
+                                    val itemEnabled = group.enabled && regItem.enabled
+                                    val isHighlighted = regItem.id == highlightItemId
+                                    when (regItem.control) {
+                                        SettingsControl.SWITCH,
+                                        SettingsControl.MAIN_SWITCH,
+                                        -> {
+                                            val isChecked = regItem.checked == true
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem),
+                                                trailingContent = {
+                                                    RhythmAnimatedSwitch(
+                                                        checked = isChecked,
+                                                        enabled = itemEnabled,
+                                                        onCheckedChange = { checked ->
+                                                            regItem.onCheckedChange?.invoke(checked)
+                                                            onSettingsChanged()
+                                                        },
                                                     )
-                                                }
-                                            },
-                                            onClick = { sliderItem = regItem },
-                                        )
-                                    }
+                                                },
+                                                onClick = {
+                                                    regItem.onCheckedChange?.invoke(!isChecked)
+                                                    onSettingsChanged()
+                                                },
+                                            )
+                                        }
 
-                                    SettingsControl.TEXT -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
-                                            trailingContent = {
-                                                Icon(MetrolistIcons.Outlined.Edit, contentDescription = null)
-                                            },
-                                            onClick = { textItem = regItem },
-                                        )
-                                    }
+                                        SettingsControl.CHOICE -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
+                                                trailingContent = {
+                                                    Icon(MetrolistIcons.Filled.ChevronRight, contentDescription = null)
+                                                },
+                                                onClick = { choiceItem = regItem },
+                                            )
+                                        }
 
-                                    SettingsControl.NAVIGATION -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
-                                            trailingContent = {
-                                                Icon(MetrolistIcons.Filled.ChevronRight, contentDescription = null)
-                                            },
-                                            onClick = {
-                                                val destination = regItem.destination
-                                                if (destination != null) {
-                                                    onNavigate(destination)
-                                                } else {
-                                                    regItem.onClick?.invoke()
-                                                }
-                                            },
-                                        )
-                                    }
-
-                                    SettingsControl.ACTION -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = { Text(regItem.title) },
-                                            description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
-                                            trailingContent =
-                                                regItem.valueLabel?.let { labelText ->
-                                                    {
+                                        SettingsControl.SLIDER -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
+                                                trailingContent = {
+                                                    regItem.valueLabel?.let { valueText ->
                                                         Text(
-                                                            text = labelText,
-                                                            style = MaterialTheme.typography.labelMedium,
+                                                            text = valueText,
+                                                            style = MaterialTheme.typography.labelLarge,
                                                             color = MaterialTheme.colorScheme.primary,
                                                         )
                                                     }
                                                 },
-                                            onClick = {
-                                                if (regItem.confirmationMessage != null) {
-                                                    confirmItem = regItem
-                                                } else {
-                                                    regItem.onClick?.invoke()
-                                                    onSettingsChanged()
-                                                }
-                                            },
-                                        )
-                                    }
+                                                onClick = { sliderItem = regItem },
+                                            )
+                                        }
 
-                                    SettingsControl.CUSTOM -> {
-                                        RhythmSettingsItem(
-                                            enabled = itemEnabled,
-                                            palette = groupPalette,
-                                            isHighlighted = isHighlighted,
-                                            title = {
-                                                if (regItem.customContent != null) {
-                                                    regItem.customContent!!.invoke(onSettingsChanged)
-                                                } else {
-                                                    Text(regItem.title)
-                                                }
-                                            },
-                                        )
+                                        SettingsControl.TEXT -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
+                                                trailingContent = {
+                                                    Icon(MetrolistIcons.Outlined.Edit, contentDescription = null)
+                                                },
+                                                onClick = { textItem = regItem },
+                                            )
+                                        }
+
+                                        SettingsControl.NAVIGATION -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
+                                                trailingContent = {
+                                                    Icon(MetrolistIcons.Filled.ChevronRight, contentDescription = null)
+                                                },
+                                                onClick = {
+                                                    val destination = regItem.destination
+                                                    if (destination != null) {
+                                                        onNavigate(destination)
+                                                    } else {
+                                                        regItem.onClick?.invoke()
+                                                    }
+                                                },
+                                            )
+                                        }
+
+                                        SettingsControl.ACTION -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = { Text(regItem.title) },
+                                                description = buildItemDescription(regItem, fallbackLabel = regItem.valueLabel),
+                                                trailingContent =
+                                                    regItem.valueLabel?.let { labelText ->
+                                                        {
+                                                            Text(
+                                                                text = labelText,
+                                                                style = MaterialTheme.typography.labelMedium,
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                            )
+                                                        }
+                                                    },
+                                                onClick = {
+                                                    if (regItem.confirmationMessage != null) {
+                                                        confirmItem = regItem
+                                                    } else {
+                                                        regItem.onClick?.invoke()
+                                                        onSettingsChanged()
+                                                    }
+                                                },
+                                            )
+                                        }
+
+                                        SettingsControl.CUSTOM -> {
+                                            RhythmSettingsItem(
+                                                enabled = itemEnabled,
+                                                palette = groupPalette,
+                                                isHighlighted = isHighlighted,
+                                                title = {
+                                                    if (regItem.customContent != null) {
+                                                        regItem.customContent!!.invoke(onSettingsChanged)
+                                                    } else {
+                                                        Text(regItem.title)
+                                                    }
+                                                },
+                                            )
+                                        }
                                     }
                                 }
-                            }
 
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            RhythmSettingsGroup(
-                                title = group.title.takeIf { it.isNotBlank() },
-                                palette = groupPalette,
-                                items = mappedItems,
-                            )
-                            group.footer?.let { footerText ->
-                                Text(
-                                    text = footerText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(horizontal = 4.dp),
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RhythmSettingsGroup(
+                                    title = group.title.takeIf { it.isNotBlank() },
+                                    palette = groupPalette,
+                                    items = mappedItems,
                                 )
+                                group.footer?.let { footerText ->
+                                    Text(
+                                        text = footerText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                    )
+                                }
                             }
                         }
                     }

@@ -105,7 +105,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.metrolist.innertubex.utils.YouTubeUrlParser
@@ -252,7 +255,6 @@ import com.metrolist.shared.ui.player.collectWhilePlayerActive
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchScreenText
@@ -412,7 +414,7 @@ fun MobileApp(
         if (searchState.historyMutationFailures > 0) snackbarHostState.showSnackbar(historyRemovalFailed)
     }
     val playerState by remember(playbackController) {
-        playbackController.state.map { it.copy(positionMs = 0L, bufferedPositionMs = 0L) }.distinctUntilChanged()
+        playbackController.presentationState.map { it.copy(positionMs = 0L, bufferedPositionMs = 0L) }.distinctUntilChanged()
     }.collectAsState(initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L))
     val listenTogetherRole by listenTogetherManager.role.collectAsState()
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
@@ -743,7 +745,7 @@ fun MobileApp(
         playbackController.setPlaybackSpeed(Settings.shared.playbackSpeed)
         playbackController.setPlaybackPitch(Settings.shared.playbackPitch)
         GlobalYouTubeRepository.streamResolver?.prewarm()
-        runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
+        val _ = runCatching { UploadNotificationState.refreshOnAppOpen(GlobalYouTubeRepository.instance) }
     }
 
     LaunchedEffect(homeState.isLoading, homeState.sections.isEmpty()) {
@@ -1389,6 +1391,7 @@ fun MobileApp(
                                                         positionMs = integrationPlayback.positionMs,
                                                         durationMs = integrationPlayback.durationMs,
                                                         isPlaying = integrationPlayback.isPlaying,
+                                                        isLoading = integrationPlayback.isLoading,
                                                     )
                                                 },
                                             onMessage = onSwipeFeedback,
@@ -1458,8 +1461,7 @@ fun MobileApp(
                                                         SettingsPageId.BACKUP_RESTORE,
                                                         SettingsPageId.ABOUT,
                                                         SettingsPageId.DISCORD,
-                                                        SettingsPageId.LAST_FM,
-                                                        SettingsPageId.LISTEN_BRAINZ,
+                                                        SettingsPageId.SCROBBLING,
                                                     ),
                                                 )
                                                 if (Settings.shared.devtoolsUnlocked) {
@@ -1908,7 +1910,7 @@ fun MobileApp(
             }
 
             PopupContent(detailsSong) { song ->
-                val state by playbackController.state.collectAsState()
+                val state by playbackController.presentationState.collectAsState(initial = playbackController.state.value)
                 MobileSongDetailsSheet(
                     state = state,
                     song = song,
@@ -1979,7 +1981,7 @@ fun MobileApp(
                         TextButton(
                             onClick = {
                                 ScrobbleSessions.dismissLastFmExpiredNotice()
-                                open(MobileRoute.Settings(initialPage = SettingsPageId.LAST_FM))
+                                open(MobileRoute.Settings(initialPage = SettingsPageId.SCROBBLING))
                             },
                             shapes = ButtonDefaults.shapes(),
                         ) {
@@ -1993,8 +1995,6 @@ fun MobileApp(
                     },
                 )
             }
-
-            SupportPrompt()
 
             PopupVisibility(visible = showContinuePlaybackPrompt) {
                 AlertDialog(
@@ -2131,7 +2131,8 @@ fun MobileApp(
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
                             collapsedContent = {
-                                val miniPlayerActive = !sheetState.isExpanded
+                                val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+                                val miniPlayerActive = !sheetState.isExpanded && lifecycleState == Lifecycle.State.RESUMED
                                 val positionMs = playerSession.currentPosition.collectWhilePlayerActive(miniPlayerActive)
                                 val song = playbackState.currentSong
                                 val isLiked = SongLikeState.isLikedAsState(song.id)

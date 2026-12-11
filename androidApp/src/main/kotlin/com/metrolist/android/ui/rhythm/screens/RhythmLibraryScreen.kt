@@ -59,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -136,6 +137,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.libraryArtwork
@@ -152,6 +154,8 @@ import com.metrolist.shared.ui.screens.LibraryContentText
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.LibrarySortType
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
@@ -195,6 +199,7 @@ fun RhythmLibraryScreen(
     scrollState: LazyGridState,
     modifier: Modifier = Modifier,
     albumItems: List<AlbumItem>? = null,
+    downloadedItems: List<SongItem> = emptyList(),
     bottomPadding: Dp = 0.dp,
     extraBottomPadding: Dp = 96.dp,
     searchQuery: String = "",
@@ -216,7 +221,29 @@ fun RhythmLibraryScreen(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableForFilter(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
-    val contentItems = albumItems?.takeIf { effectiveFilter == LibraryFilter.ALBUMS } ?: items
+    val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
+    val contentItems =
+        when (effectiveFilter) {
+            LibraryFilter.ALBUMS -> {
+                albumItems ?: items
+            }
+
+            LibraryFilter.DOWNLOADED -> {
+                downloadedItems
+            }
+
+            LibraryFilter.LIKED -> {
+                remember(items, likedSongs, downloadedItems) {
+                    val storedSongs = (items.filterIsInstance<SongItem>() + downloadedItems).associateBy(SongItem::id)
+                    likedSongs.map { storedSongs[it.id] ?: it }
+                }
+            }
+
+            else -> {
+                items
+            }
+        }
+    val searchMatches = contentMatchedSongs.takeIf { effectiveFilter == null || effectiveFilter == LibraryFilter.TRACKS }.orEmpty()
     val showsLikedAlbums = effectiveFilter == LibraryFilter.ALBUMS && Settings.shared.albumFilter == AlbumFilter.LIKED
     val reorderEnabled = effectiveSortType == LibrarySortType.MANUAL && searchQuery.isBlank()
 
@@ -248,36 +275,38 @@ fun RhythmLibraryScreen(
             emptyMap()
         }
 
-    val preparedItems by produceState<List<YTItem>?>(
-        initialValue = null,
-        contentItems,
-        effectiveFilter,
-        hiddenItemKeys,
-        effectiveSortType,
-        sortDirection,
-        manualOrder,
-        contentFilterVersion,
-        searchQuery,
-        contentMatchedSongs,
-        artistAliases,
-        rootActive,
-        isLoading,
-    ) {
-        if (!rootActive || (isLoading && items.isEmpty())) return@produceState
-        value =
-            withContext(Dispatchers.Default) {
-                prepareRhythmLibraryItems(
-                    items = contentItems,
-                    filter = effectiveFilter,
-                    hiddenItemKeys = hiddenItemKeys,
-                    sort = effectiveSortType,
-                    manualOrder = manualOrder,
-                    direction = sortDirection,
-                    query = searchQuery,
-                    contentMatchedSongs = contentMatchedSongs,
-                    artistAliases = artistAliases,
-                )
-            }
+    val preparedItems by key(effectiveFilter) {
+        produceState<List<YTItem>?>(
+            initialValue = null,
+            contentItems,
+            effectiveFilter,
+            hiddenItemKeys,
+            effectiveSortType,
+            sortDirection,
+            manualOrder,
+            contentFilterVersion,
+            searchQuery,
+            searchMatches,
+            artistAliases,
+            rootActive,
+            isLoading,
+        ) {
+            if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
+            value =
+                withContext(Dispatchers.Default) {
+                    prepareRhythmLibraryItems(
+                        items = contentItems,
+                        filter = effectiveFilter,
+                        hiddenItemKeys = hiddenItemKeys,
+                        sort = effectiveSortType,
+                        manualOrder = manualOrder,
+                        direction = sortDirection,
+                        query = searchQuery,
+                        contentMatchedSongs = searchMatches,
+                        artistAliases = artistAliases,
+                    )
+                }
+        }
     }
 
     LaunchedEffect(effectiveSortType, sortDirection) {
@@ -307,7 +336,7 @@ fun RhythmLibraryScreen(
 
     val visibleAutoPlaylists =
         remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter in setOf(LibraryFilter.TRACKS, LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PODCASTS)) {
+            if (effectiveFilter != null && effectiveFilter != LibraryFilter.PLAYLISTS) {
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
@@ -318,11 +347,11 @@ fun RhythmLibraryScreen(
         }
     val searchedAutoPlaylists =
         remember(visibleAutoPlaylists, searchQuery) {
-            if (searchQuery.isBlank()) {
+            val term = searchQuery.trim().normalizeForSearch()
+            if (term.isEmpty()) {
                 visibleAutoPlaylists
             } else {
-                val term = searchQuery.trim()
-                visibleAutoPlaylists.filter { it.title.contains(term, ignoreCase = true) }
+                visibleAutoPlaylists.filter { it.title.containsNormalized(term) }
             }
         }
 
@@ -487,18 +516,29 @@ fun RhythmLibraryScreen(
 
             if (error && items.isEmpty()) {
                 item(key = "library_error", span = { GridItemSpan(maxLineSpan) }) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ) {
-                        Text(
-                            text = stringResource(Res.string.error_occurred),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        onRetry?.let { retry ->
-                            TextButton(onClick = retry, shapes = ButtonDefaults.shapes()) {
-                                Text(stringResource(Res.string.retry))
+                        Column(
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(text = stringResource(Res.string.error_occurred))
+                            onRetry?.let { retry ->
+                                TextButton(
+                                    onClick = retry,
+                                    modifier = Modifier.align(Alignment.End),
+                                    shapes = ButtonDefaults.shapes(),
+                                    colors =
+                                        ButtonDefaults.textButtonColors(
+                                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        ),
+                                ) {
+                                    Text(stringResource(Res.string.retry))
+                                }
                             }
                         }
                     }
@@ -1115,7 +1155,7 @@ private val YTItem.rhythmLibraryKey: String
 private fun LibrarySortType.isAvailableForFilter(filter: LibraryFilter?): Boolean =
     when (this) {
         LibrarySortType.DOWNLOADED -> {
-            filter == LibraryFilter.TRACKS
+            filter?.isSongFilter == true
         }
 
         LibrarySortType.ARTIST, LibrarySortType.YEAR, LibrarySortType.LENGTH -> {
@@ -1154,7 +1194,7 @@ private fun prepareRhythmLibraryItems(
     val filteredInput = BlockedContent.filterItems(items, blocked)
     val visible =
         filteredInput
-            .filterNot { it is EpisodeItem || (it is SongItem && filter != LibraryFilter.TRACKS) }
+            .filterNot { it is EpisodeItem || (it is SongItem && filter?.isSongFilter != true) }
             .filterRhythmLibrary(filter, hiddenItemKeys)
     val matches =
         if (query.isBlank()) {
@@ -1249,11 +1289,19 @@ private fun List<YTItem>.filterRhythmLibrary(
         !isSysPlaylist && HiddenLibraryItem.from(item).key !in hiddenItemKeys
     }.let { visible ->
         when (filter) {
-            LibraryFilter.TRACKS -> visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
+            LibraryFilter.TRACKS,
+            LibraryFilter.DOWNLOADED,
+            LibraryFilter.LIKED,
+            -> visible.filterIsInstance<SongItem>().filterNot { it.isPodcast }
+
             LibraryFilter.PLAYLISTS -> visible.filterIsInstance<PlaylistItem>()
+
             LibraryFilter.ARTISTS -> visible.filterIsInstance<ArtistItem>()
+
             LibraryFilter.ALBUMS -> visible.filterIsInstance<AlbumItem>()
+
             LibraryFilter.PODCASTS -> visible.filterIsInstance<PodcastItem>()
+
             null -> visible
         }
     }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +65,7 @@ import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
+import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.not_playing
 import com.metrolist.shared.generated.resources.pause
@@ -78,6 +80,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
+import com.metrolist.shared.ui.components.PlayerControlColors
+import com.metrolist.shared.ui.components.PlayerGroupToggleButton
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -85,9 +89,11 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -108,19 +114,22 @@ class PlayerDialogState {
 
 @Composable
 fun PlayerDialogs(state: PlayerDialogState) {
-    PopupVisibility(visible = state.showCast) {
-        DesktopCastDialog(onDismiss = { state.showCast = false })
-    }
+    // Dialogs draw app surfaces, so take the accent from the app theme even over a dark fullscreen backdrop.
+    PlayerControlColors {
+        PopupVisibility(visible = state.showCast) {
+            DesktopCastDialog(onDismiss = { state.showCast = false })
+        }
 
-    PopupVisibility(visible = state.showSleep) {
-        SleepTimerDialog(onDismiss = { state.showSleep = false })
-    }
+        PopupVisibility(visible = state.showSleep) {
+            SleepTimerDialog(onDismiss = { state.showSleep = false })
+        }
 
-    PopupVisibility(visible = state.showDetails) {
-        MediaDetailsDialog(
-            song = PlayerState.currentTrack,
-            onDismiss = { state.showDetails = false },
-        )
+        PopupVisibility(visible = state.showDetails) {
+            MediaDetailsDialog(
+                song = PlayerState.currentTrack,
+                onDismiss = { state.showDetails = false },
+            )
+        }
     }
 }
 
@@ -182,12 +191,9 @@ fun FullscreenArtwork(
 fun PlayerTrackHeader(
     currentTrack: SongItem?,
     textColor: Color,
-    playerMenu: CursorContextMenuState,
-    dialogs: PlayerDialogState,
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
-    showActions: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -240,20 +246,7 @@ fun PlayerTrackHeader(
             )
         }
 
-        if (showActions) {
-            Spacer(Modifier.width(16.dp))
-            PlayerLikeShareMenu(currentTrack, playerMenu, dialogs)
-        }
-    }
-}
-
-@Composable
-fun PlayerLikeShareMenu(
-    currentTrack: SongItem?,
-    playerMenu: CursorContextMenuState,
-    dialogs: PlayerDialogState,
-) {
-    Box {
+        Spacer(Modifier.width(16.dp))
         PlayerLikeShareButtons(
             isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
             onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
@@ -265,9 +258,35 @@ fun PlayerLikeShareMenu(
             groupHeight = 40.dp,
             buttonWidth = 48.dp,
             iconSize = 20.dp,
-            onMoreClick = playerMenu::openAnchored,
-            isMoreActive = playerMenu.expanded,
         )
+    }
+}
+
+@Composable
+fun PlayerMoreMenu(
+    playerMenu: CursorContextMenuState,
+    dialogs: PlayerDialogState,
+) {
+    Box {
+        val moreDescription = stringResource(Res.string.more_options)
+        PlayerGroupToggleButton(
+            checked = playerMenu.expanded,
+            onCheckedChange = { playerMenu.openAnchored() },
+            leading = true,
+            trailing = true,
+            height = 40.dp,
+            modifier =
+                Modifier
+                    .width(48.dp)
+                    .semantics { contentDescription = moreDescription }
+                    .navigationPopupSource(),
+        ) {
+            Icon(
+                MetrolistIcons.Default.MoreVert,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        }
 
         PlayerMenuPanel(
             expanded = playerMenu.expanded,
@@ -443,7 +462,7 @@ fun PlayerCoreContent(
             Spacer(Modifier.height(54.dp * scale))
 
             val textColor = playerContentColor()
-            PlayerTrackHeader(currentTrack, textColor, playerMenu, dialogs)
+            PlayerTrackHeader(currentTrack, textColor)
 
             Spacer(Modifier.height(8.dp * scale))
 
@@ -468,10 +487,11 @@ fun PlayerCoreContent(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f))
+                PlayerMoreMenu(playerMenu, dialogs)
             }
         }
     }
